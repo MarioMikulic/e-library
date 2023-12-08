@@ -21,8 +21,8 @@
           <td>{{ user.lastName }}</td>
           <td>{{ user.email }}</td>
           <td>
-            <button @click="editUser(user)">Uredi</button>
-            <button @click="deleteUser(user.id)">Obriši</button>
+            <button type="button" @click="editUser(user)">Uredi</button>
+            <button type="button" @click="deleteUser(user.id)">Obriši</button>
           </td>
         </tr>
       </tbody>
@@ -45,9 +45,9 @@ export default {
     return {
       users: [], // Popis korisnika
       newUser: {
-        firstName: "",
-        lastName: "",
-        email: "",
+        firstName: '',
+        lastName: '',
+        email: '',
       },
     };
   },
@@ -55,24 +55,24 @@ export default {
     // Dohvati popis korisnika
     fetchUsers() {
       this.$http
-        .get("/api/users")
+        .get('/api/users')
         .then(({ data }) => {
           this.users = data;
         })
         .catch((error) => {
-          console.error("Greška prilikom dohvaćanja korisnika:", error);
+          console.error('Greška prilikom dohvaćanja korisnika:', error);
         });
     },
     addUser() {
       this.$http
-        .post("/api/users", this.newUser)
+        .post('/api/users', this.newUser)
         .then(() => {
           // Nakon uspješnog dodavanja, ažurirajte popis korisnika i resetirajte obrazac
           this.fetchUsers(); // Ažuriranje popisa korisnika
-          this.newUser = { firstName: "", lastName: "", email: "" }; // Resetiranje obrasca
+          this.newUser = { firstName: '', lastName: '', email: '' }; // Resetiranje obrasca
         })
         .catch((error) => {
-          console.error("Greška prilikom dodavanja korisnika:", error);
+          console.error('Greška prilikom dodavanja korisnika:', error);
         });
     },
 
@@ -85,7 +85,7 @@ export default {
           this.fetchUsers(); // Ažuriranje popisa korisnika
         })
         .catch((error) => {
-          console.error("Greška prilikom uređivanja korisnika:", error);
+          console.error('Greška prilikom uređivanja korisnika:', error);
         });
     },
 
@@ -98,7 +98,7 @@ export default {
           this.fetchUsers(); // Ažuriranje popisa korisnika
         })
         .catch((error) => {
-          console.error("Greška prilikom brisanja korisnika:", error);
+          console.error('Greška prilikom brisanja korisnika:', error);
         });
     },
   },

@@ -2,17 +2,23 @@ module.exports = {
   root: true,
   env: {
     node: true,
+    jest: true,
   },
   extends: [
-    "plugin:vue/vue3-essential",
-    "eslint:recommended",
-    "plugin:prettier/recommended",
+    'plugin:vue/vue3-essential',
+    '@vue/airbnb',
   ],
   parserOptions: {
-    parser: "@babel/eslint-parser",
+    parser: '@babel/eslint-parser',
+    requireConfigFile: false,
   },
   rules: {
-    "no-console": process.env.NODE_ENV === "production" ? "warn" : "off",
-    "no-debugger": process.env.NODE_ENV === "production" ? "warn" : "off",
+    'import/no-unresolved': 'off',
+    'import/extensions': ['error', {
+      js: 'never',
+      vue: 'never',
+    }],
+    'linebreak-style': 'off',
+    'vue/max-len': 'off',
   },
 };

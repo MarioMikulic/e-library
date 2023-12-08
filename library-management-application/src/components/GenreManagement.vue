@@ -6,8 +6,8 @@
     <ul>
       <li v-for="genre in genres" :key="genre.id">
         {{ genre.name }}
-        <button @click="editGenre(genre)">Uredi</button>
-        <button @click="deleteGenre(genre.id)">Obriši</button>
+        <button type="button" @click="editGenre(genre)">Uredi</button>
+        <button type="button" @click="deleteGenre(genre.id)">Obriši</button>
       </li>
     </ul>
 
@@ -26,33 +26,34 @@ export default {
     return {
       genres: [],
       newGenre: {
-        name: "",
+        name: '',
       },
     };
   },
   methods: {
     fetchGenres() {
       this.$http
-        .get("/api/genres")
+        .get('/api/genres')
         .then(({ data }) => {
           this.genres = data;
         })
         .catch((error) => {
-          console.error("Greška prilikom dohvaćanja žanrova:", error);
+          console.error('Greška prilikom dohvaćanja žanrova:', error);
         });
     },
     addGenre() {
       this.$http
-        .post("/api/genres", this.newGenre)
+        .post('/api/genres', this.newGenre)
         .then(() => {
           this.fetchGenres();
-          this.newGenre = { name: "" };
+          this.newGenre = { name: '' };
         })
         .catch((error) => {
-          console.error("Greška prilikom dodavanja žanra:", error);
+          console.error('Greška prilikom dodavanja žanra:', error);
         });
     },
     editGenre(genre) {
+      console.log(genre);
       // Implementirajte funkcionalnost za uređivanje žanra
     },
     deleteGenre(genreId) {
@@ -62,7 +63,7 @@ export default {
           this.fetchGenres();
         })
         .catch((error) => {
-          console.error("Greška prilikom brisanja žanra:", error);
+          console.error('Greška prilikom brisanja žanra:', error);
         });
     },
   },

@@ -19,8 +19,8 @@
           <td>{{ book.author }}</td>
           <td>{{ book.year }}</td>
           <td>
-            <button @click="editBook(book)">Uredi</button>
-            <button @click="deleteBook(book.id)">Obriši</button>
+            <button type="button" @click="editBook(book)">Uredi</button>
+            <button type="button" @click="deleteBook(book.id)">Obriši</button>
           </td>
         </tr>
       </tbody>
@@ -43,8 +43,8 @@ export default {
     return {
       books: [],
       newBook: {
-        title: "",
-        author: "",
+        title: '',
+        author: '',
         year: null,
       },
     };
@@ -52,26 +52,27 @@ export default {
   methods: {
     fetchBooks() {
       this.$http
-        .get("/api/books")
+        .get('/api/books')
         .then(({ data }) => {
           this.books = data;
         })
         .catch((error) => {
-          console.error("Greška prilikom dohvaćanja knjiga:", error);
+          console.error('Greška prilikom dohvaćanja knjiga:', error);
         });
     },
     addBook() {
       this.$http
-        .post("/api/books", this.newBook)
+        .post('/api/books', this.newBook)
         .then(() => {
           this.fetchBooks();
-          this.newBook = { title: "", author: "", year: null };
+          this.newBook = { title: '', author: '', year: null };
         })
         .catch((error) => {
-          console.error("Greška prilikom dodavanja knjige:", error);
+          console.error('Greška prilikom dodavanja knjige:', error);
         });
     },
     editBook(book) {
+      console.log(book);
       // Implementirajte funkcionalnost za uređivanje knjige
     },
     deleteBook(bookId) {
@@ -81,7 +82,7 @@ export default {
           this.fetchBooks();
         })
         .catch((error) => {
-          console.error("Greška prilikom brisanja knjige:", error);
+          console.error('Greška prilikom brisanja knjige:', error);
         });
     },
   },

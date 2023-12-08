@@ -1,48 +1,45 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
-import store from "@/store";
+import { createRouter, createWebHistory } from 'vue-router';
+import store from '@/store';
 
-import AdminDashboard from "@/components/AdminDashboard.vue";
-import UserManagement from "@/components/UserManagement.vue";
-import BookManagement from "@/components/BookManagement.vue";
-import GenreManagement from "@/components/GenreManagement.vue";
-
-Vue.use(VueRouter);
+import AdminDashboard from '@/components/AdminDashboard';
+import UserManagement from '@/components/UserManagement';
+import BookManagement from '@/components/BookManagement';
+import GenreManagement from '@/components/GenreManagement';
 
 const routes = [
   {
-    path: "/login",
-    name: "login",
-    component: () => import("../views/Login.vue"),
+    path: '/login',
+    name: 'login',
+    component: () => import('../views/Login.vue'),
   },
   {
-    path: "/admin",
+    path: '/admin',
     component: AdminDashboard,
     children: [
       {
-        path: "users",
+        path: 'users',
         component: UserManagement,
-        name: "admin-users",
+        name: 'admin-users',
         meta: { requiresAuth: true },
       },
       {
-        path: "books",
+        path: 'books',
         component: BookManagement,
-        name: "admin-books",
+        name: 'admin-books',
         meta: { requiresAuth: true },
       },
       {
-        path: "genres",
+        path: 'genres',
         component: GenreManagement,
-        name: "admin-genres",
+        name: 'admin-genres',
         meta: { requiresAuth: true },
       },
     ],
   },
 ];
 
-const router = new VueRouter({
-  mode: "history",
+const router = createRouter({
+  history: createWebHistory(),
   base: process.env.BASE_URL,
   routes,
 });
@@ -50,7 +47,7 @@ const router = new VueRouter({
 router.beforeEach((to, from, next) => {
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!store.state.isAuthenticated) {
-      next({ path: "/login" });
+      next({ path: '/login' });
     } else {
       next();
     }
