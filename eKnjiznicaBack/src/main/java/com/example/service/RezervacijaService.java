@@ -7,7 +7,6 @@ import com.example.repository.KnjigaRepository;
 import com.example.repository.KorisnikRepository;
 import com.example.repository.RezervacijaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;

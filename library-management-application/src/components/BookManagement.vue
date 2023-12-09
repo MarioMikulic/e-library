@@ -52,7 +52,9 @@ export default {
   methods: {
     fetchBooks() {
       this.$http
-        .get('/api/books')
+        .get('/knjige', {
+          withCredentials: true,
+        })
         .then(({ data }) => {
           this.books = data;
         })

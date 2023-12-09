@@ -5,7 +5,6 @@ import com.example.service.KnjigaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,7 +19,6 @@ public class KnjigaController {
     private KnjigaService service;
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
     private ResponseEntity insert(@RequestBody Knjiga entity) {
         try {
             Knjiga knjiga = service.insert(entity);
@@ -31,34 +29,29 @@ public class KnjigaController {
     }
 
     @GetMapping("{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
     public Knjiga findById(@PathVariable UUID id) throws Exception {
         Optional<Knjiga> entityOpt = service.findById(id);
         return entityOpt.orElse(null);
     }
 
     @PutMapping("{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
     public Knjiga update(@PathVariable UUID id, @RequestBody Knjiga entity) throws Exception {
         Knjiga updatedEntity = service.update(id, entity);
         return updatedEntity;
     }
 
     @DeleteMapping("{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
     public ResponseEntity<HttpStatus> delete(@PathVariable UUID id) throws Exception {
         service.delete(id);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
     public List<Knjiga> getAllKnjige() {
         return service.getAllKnjige();
     }
 
     @GetMapping("/dostupneKnjige")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
     public List<Knjiga> getAllDostupneKnjige() {
         return service.pregledDostupnihKnjiga();
     }

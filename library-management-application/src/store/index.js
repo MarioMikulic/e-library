@@ -16,19 +16,6 @@ export default new Vuex.Store({
     },
   },
   actions: {
-    // Akcija za prijavu korisnika
-    async login({ commit }, userData) {
-      try {
-        // Zamijenite '/api/login' sa stvarnim URL-om za prijavu na vašem back-endu
-        const response = await this.$http.post('/api/login', userData);
-        const { user } = response.data; // Pretpostavljamo da API vraća korisničke podatke
-        commit('setUser', user); // Pozovite mutaciju za postavljanje korisnika
-        return user; // Opciono, vratite korisnika za daljnju upotrebu
-      } catch (error) {
-        console.error('Pogreška pri prijavi:', error);
-        throw error; // Možete obraditi grešku ili je prosljeđivati dalje
-      }
-    },
     // Akcija za odjavu korisnika
     async logout({ commit }) {
       try {

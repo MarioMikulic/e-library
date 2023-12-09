@@ -3,7 +3,6 @@ package com.example.service;
 import com.example.model.Knjiga;
 import com.example.repository.KnjigaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;

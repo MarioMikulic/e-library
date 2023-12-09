@@ -19,26 +19,21 @@ export default {
     };
   },
   methods: {
-    login() {
+    async login() {
       const userData = {
         username: this.username,
         password: this.password,
       };
-
-      // Napomena: Zamijenite '/api/login' sa stvarnim URL-om za prijavu na vašem back-endu
-      this.$http
-        .post('/api/login', userData)
-        .then((response) => {
-          // Uspješna prijava
-          const { user } = response.data; // Pretpostavljamo da API vraća korisničke podatke
-          this.$store.commit('setUser', user); // Pozovite Vuex mutaciju za postavljanje korisnika
-          this.$router.push('/admin'); // Preusmjerite korisnika na administratorsko sučelje nakon prijave
-        })
-        .catch((error) => {
-          // Neuspješna prijava, prikažite poruku o grešci korisniku
-          console.error('Pogreška pri prijavi:', error);
-          // Možete dodati logiku za prikaz poruke o grešci na sučelju
-        });
+      try {
+        // Zamijenite '/api/login' sa stvarnim URL-om za prijavu na vašem back-endu
+        const response = await this.$http.post('/api/login', userData, { withCredentials: true });
+        const user = response.data; // Pretpostavljamo da API vraća korisničke podatke
+        console.log(user);
+        this.$store.commit('setUser', user); // Pozovite mutaciju za postavljanje korisnika
+        this.$router.push('/admin');
+      } catch (error) {
+        console.error('Pogreška pri prijavi:', error);
+      }
     },
   },
 };

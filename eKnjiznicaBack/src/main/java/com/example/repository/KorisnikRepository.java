@@ -12,4 +12,6 @@ import java.util.UUID;
 public interface KorisnikRepository extends JpaRepository<Korisnik, UUID> {
 
     public Optional<Korisnik> findById(UUID id);
+
+    public Korisnik findByKorisnickoIme(String korisnickoIme);
 }

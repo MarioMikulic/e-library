@@ -16,11 +16,11 @@ public class Korisnik {
     @Type(type = "uuid-char")
     @GeneratedValue(generator = "uuid2")
     @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
-    @Column(columnDefinition = "BINARY(255)")
+    @Column
     private UUID id;
 
     @NotNull
-    @Column(name = "Korisnicko_Ime")
+    @Column(name = "Korisnicko_Ime", unique = true)
     private String korisnickoIme;
 
     @NotNull
