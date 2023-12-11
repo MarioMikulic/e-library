@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import _ from 'lodash';
+import fetchUserinfo from '@/util/auth';
 import store from '@/store';
 
 import AdminDashboard from '@/components/AdminDashboard';
@@ -20,19 +22,28 @@ const routes = [
         path: 'users',
         component: UserManagement,
         name: 'admin-users',
-        meta: { requiresAuth: true },
+        meta: {
+          requiresAuth: true,
+          authority: ['Administrator'],
+        },
       },
       {
         path: 'books',
         component: BookManagement,
         name: 'admin-books',
-        meta: { requiresAuth: true },
+        meta: {
+          requiresAuth: true,
+          authority: ['Administrator', 'Knjiznicar'],
+        },
       },
       {
         path: 'genres',
         component: GenreManagement,
         name: 'admin-genres',
-        meta: { requiresAuth: true },
+        meta: {
+          requiresAuth: true,
+          authority: ['Administrator', 'Knjiznicar'],
+        },
       },
     ],
   },
@@ -44,10 +55,13 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
-  if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if (!store.state.isAuthenticated) {
-      next({ path: '/login' });
+router.beforeEach(async (to, from, next) => {
+  if (!store.state.isAuthenticated) {
+    await fetchUserinfo();
+  }
+  if (to.meta.requiresAuth) {
+    if (!store.state.isAuthenticated || !_.intersection(store.state.user.razineOvlasti, to.meta.authority).length) {
+      next({ path: '/' });
     } else {
       next();
     }
