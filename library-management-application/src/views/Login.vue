@@ -26,7 +26,7 @@ export default {
       };
       try {
         // Zamijenite '/api/login' sa stvarnim URL-om za prijavu na vašem back-endu
-        const response = await this.$http.post('/api/login', userData, { withCredentials: true });
+        const response = await this.$http.post('/korisnik/prijava', userData, { withCredentials: true });
         const user = response.data; // Pretpostavljamo da API vraća korisničke podatke
         console.log(user);
         this.$store.commit('setUser', user); // Pozovite mutaciju za postavljanje korisnika

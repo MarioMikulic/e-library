@@ -1,10 +1,11 @@
 package com.example.model;
 
-public class SignUpDto {
+public class RegistracijaDto {
     private String username;
     private String password;
-    public SignUpDto() {
-    }
+
+    public RegistracijaDto() {}
+
     public String getUsername() {
         return username;
     }

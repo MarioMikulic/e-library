@@ -1,9 +1,9 @@
 package com.example.model;
 
-public class LoginDto {
+public class PrijavaDto {
     private String username;
     private String password;   
-    public LoginDto() {}   
+    public PrijavaDto() {}   
     public String getUsername() {      
         return username;   
     }   

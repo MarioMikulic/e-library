@@ -19,13 +19,9 @@ public class KnjigaController {
     private KnjigaService service;
 
     @PostMapping
-    private ResponseEntity insert(@RequestBody Knjiga entity) {
-        try {
-            Knjiga knjiga = service.insert(entity);
-            return new ResponseEntity(knjiga, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity(e, HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<Knjiga> insert(@RequestBody Knjiga entity) throws Exception {
+        Knjiga knjiga = service.insert(entity);
+        return new ResponseEntity<>(knjiga, HttpStatus.OK);
     }
 
     @GetMapping("{id}")
@@ -35,9 +31,9 @@ public class KnjigaController {
     }
 
     @PutMapping("{id}")
-    public Knjiga update(@PathVariable UUID id, @RequestBody Knjiga entity) throws Exception {
+    public ResponseEntity<Knjiga> update(@PathVariable UUID id, @RequestBody Knjiga entity) throws Exception {
         Knjiga updatedEntity = service.update(id, entity);
-        return updatedEntity;
+        return new ResponseEntity<>( updatedEntity, HttpStatus.OK);
     }
 
     @DeleteMapping("{id}")
