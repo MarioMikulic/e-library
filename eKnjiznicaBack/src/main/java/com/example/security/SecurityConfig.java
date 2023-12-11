@@ -27,9 +27,13 @@ import com.example.repository.KorisnikRepository;
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     Logger log = LoggerFactory.getLogger(this.getClass());
+    
+    private final KorisnikRepository korisnikRepository;
 
     @Autowired
-    KorisnikRepository korisnikRepository;
+    public SecurityConfig(KorisnikRepository korisnikRepository) {
+        this.korisnikRepository = korisnikRepository;
+    }
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
@@ -43,7 +47,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/**").permitAll()
 
                 .antMatchers(HttpMethod.GET, "/knjige").hasAnyAuthority("Administrator", "Knjiznicar")
-                .antMatchers(HttpMethod.POST, "/knjige/**").hasAnyAuthority("Administrator", "Knjiznicar")
+                .antMatchers(HttpMethod.POST, "/knjige").hasAnyAuthority("Administrator", "Knjiznicar")
                 .antMatchers(HttpMethod.DELETE, "/knjige/**").hasAnyAuthority("Administrator", "Knjiznicar")
                 .antMatchers(HttpMethod.PUT, "/knjige/**").hasAnyAuthority("Administrator", "Knjiznicar")
                 .antMatchers(HttpMethod.GET, "/knjige/**").authenticated()
@@ -55,6 +59,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 http.headers().frameOptions().disable();
     }
 
+    @Override
     @Bean
     public UserDetailsService userDetailsService() {
         return new UserDetailsService() {
@@ -64,9 +69,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 Korisnik account = korisnikRepository.findByKorisnickoIme(username);
                 log.info("The user ({}) logged has authority {}", username, account.getRazinaOvlasti());
-                User userSession =  new User(account.getKorisnickoIme(), "{noop}" + account.getLozinka(), true, true, true, true,
+                return new User(account.getKorisnickoIme(), "{noop}" + account.getLozinka(), true, true, true, true,
                         AuthorityUtils.createAuthorityList(account.getRazinaOvlasti().toString()));
-                return userSession;
             }
 
         };

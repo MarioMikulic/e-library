@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("knjige")
+@RequestMapping("/knjige")
 public class KnjigaController {
 
     @Autowired
@@ -24,19 +24,19 @@ public class KnjigaController {
         return new ResponseEntity<>(knjiga, HttpStatus.OK);
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public Knjiga findById(@PathVariable UUID id) throws Exception {
         Optional<Knjiga> entityOpt = service.findById(id);
         return entityOpt.orElse(null);
     }
 
-    @PutMapping("{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Knjiga> update(@PathVariable UUID id, @RequestBody Knjiga entity) throws Exception {
         Knjiga updatedEntity = service.update(id, entity);
         return new ResponseEntity<>( updatedEntity, HttpStatus.OK);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> delete(@PathVariable UUID id) throws Exception {
         service.delete(id);
         return ResponseEntity.ok().build();

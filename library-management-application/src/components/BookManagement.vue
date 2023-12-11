@@ -15,9 +15,9 @@
       </thead>
       <tbody>
         <tr v-for="book in books" :key="book.id">
-          <td>{{ book.title }}</td>
-          <td>{{ book.author }}</td>
-          <td>{{ book.year }}</td>
+          <td>{{ book.naslov }}</td>
+          <td>{{ book.autor }}</td>
+          <td>{{ book.godinaIzdanja }}</td>
           <td>
             <button type="button" @click="editBook(book)">Uredi</button>
             <button type="button" @click="deleteBook(book.id)">Obriši</button>
@@ -29,9 +29,10 @@
     <!-- Obrazac za dodavanje knjige -->
     <h3>Dodaj knjigu</h3>
     <form @submit.prevent="addBook">
-      <input v-model="newBook.title" placeholder="Naslov" />
-      <input v-model="newBook.author" placeholder="Autor" />
-      <input v-model="newBook.year" placeholder="Godina izdanja" />
+      <input v-model="newBook.naslov" placeholder="Naslov" />
+      <input v-model="newBook.autor" placeholder="Autor" />
+      <input v-model="newBook.godinaIzdanja" placeholder="Godina izdanja" />
+      <input v-model="newBook.dostupnoKopija" placeholder="Dostupno kopija" />
       <button type="submit">Dodaj</button>
     </form>
   </div>
@@ -43,9 +44,10 @@ export default {
     return {
       books: [],
       newBook: {
-        title: '',
-        author: '',
-        year: null,
+        naslov: '',
+        autor: '',
+        godinaIzdanja: 0,
+        dostupnoKopija: 0,
       },
     };
   },
@@ -64,10 +66,12 @@ export default {
     },
     addBook() {
       this.$http
-        .post('/api/books', this.newBook)
+        .post('/knjige', this.newBook)
         .then(() => {
           this.fetchBooks();
-          this.newBook = { title: '', author: '', year: null };
+          this.newBook = {
+            naslov: '', autor: '', godinaIzdanja: 0, dostupnoKopija: 0,
+          };
         })
         .catch((error) => {
           console.error('Greška prilikom dodavanja knjige:', error);
