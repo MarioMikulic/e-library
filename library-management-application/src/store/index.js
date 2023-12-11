@@ -4,11 +4,15 @@ export default new Vuex.Store({
   state: {
     user: null,
     isAuthenticated: false,
+    checkedAuth: false,
   },
   mutations: {
     setUser(state, user) {
       state.user = user;
       state.isAuthenticated = true;
+    },
+    setCheckedAuth(state) {
+      state.checkedAuth = true;
     },
     logout(state) {
       state.user = null;

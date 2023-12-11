@@ -56,8 +56,9 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to, from, next) => {
-  if (!store.state.isAuthenticated) {
+  if (!store.state.checkedAuth) {
     await fetchUserinfo();
+    store.commit('setCheckedAuth');
   }
   if (to.meta.requiresAuth) {
     if (!store.state.isAuthenticated || !_.intersection(store.state.user.razineOvlasti, to.meta.authority).length) {
