@@ -46,17 +46,15 @@ export default {
       newBook: {
         naslov: '',
         autor: '',
-        godinaIzdanja: 0,
-        dostupnoKopija: 0,
+        godinaIzdanja: '',
+        dostupnoKopija: '',
       },
     };
   },
   methods: {
     fetchBooks() {
       this.$http
-        .get('/knjige', {
-          withCredentials: true,
-        })
+        .get('/knjige')
         .then(({ data }) => {
           this.books = data;
         })
@@ -70,7 +68,7 @@ export default {
         .then(() => {
           this.fetchBooks();
           this.newBook = {
-            naslov: '', autor: '', godinaIzdanja: 0, dostupnoKopija: 0,
+            naslov: '', autor: '', godinaIzdanja: '', dostupnoKopija: '',
           };
         })
         .catch((error) => {
@@ -83,7 +81,7 @@ export default {
     },
     deleteBook(bookId) {
       this.$http
-        .delete(`/api/books/${bookId}`)
+        .delete(`/knjige/${bookId}`)
         .then(() => {
           this.fetchBooks();
         })
