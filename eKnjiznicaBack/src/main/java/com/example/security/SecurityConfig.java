@@ -74,6 +74,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 Korisnik account = korisnikRepository.findByKorisnickoIme(username);
                 log.info("The user ({}) logged has authority {}", username, account.getRazinaOvlasti());
+                // TODO: Add password hashing
                 return new User(account.getKorisnickoIme(), "{noop}" + account.getLozinka(), true, true, true, true,
                         AuthorityUtils.createAuthorityList(account.getRazinaOvlasti().toString()));
             }
