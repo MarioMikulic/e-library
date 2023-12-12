@@ -52,6 +52,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PUT, "/knjige/**").hasAnyAuthority("Administrator", "Knjiznicar")
                 .antMatchers(HttpMethod.GET, "/knjige/**").authenticated()
 
+                .antMatchers(HttpMethod.GET, "/korisnici/**").hasAuthority("Administrator")
+                .antMatchers(HttpMethod.POST, "/korisnici/**").hasAuthority("Administrator")
+                .antMatchers(HttpMethod.DELETE, "/korisnici/**").hasAuthority("Administrator")
+                .antMatchers(HttpMethod.PUT, "/korisnici/**").hasAuthority("Administrator")
+
                 .antMatchers("/student/**").hasRole("Student")
                 .antMatchers("/knjiznicar/**").hasRole("Knjiznicar")
                 .antMatchers("/admin/**").hasRole("Administrator")

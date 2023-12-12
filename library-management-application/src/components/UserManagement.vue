@@ -1,4 +1,4 @@
-<!-- UserManagement.vue -->
+<!-- korisnikManagement.vue -->
 <template>
   <div>
     <h2>Upravljanje korisnicima</h2>
@@ -8,21 +8,19 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>Ime</th>
-          <th>Prezime</th>
-          <th>Email</th>
+          <th>Korisnicko ime</th>
+          <th>Razina ovlasti</th>
           <th>Akcije</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="user in users" :key="user.id">
-          <td>{{ user.id }}</td>
-          <td>{{ user.firstName }}</td>
-          <td>{{ user.lastName }}</td>
-          <td>{{ user.email }}</td>
+        <tr v-for="korisnik in korisnici" :key="korisnik.id">
+          <td>{{ korisnik.id }}</td>
+          <td>{{ korisnik.korisnickoIme }}</td>
+          <td>{{ korisnik.razinaOvlasti }}</td>
           <td>
-            <button type="button" @click="editUser(user)">Uredi</button>
-            <button type="button" @click="deleteUser(user.id)">Obriši</button>
+            <button type="button" @click="izmjeniKorisnika(korisnik)">Uredi</button>
+            <button type="button" @click="izbrisiKorisnika(korisnik.id)">Obriši</button>
           </td>
         </tr>
       </tbody>
@@ -30,10 +28,14 @@
 
     <!-- Obrazac za unos novog korisnika -->
     <h3>Dodaj novog korisnika</h3>
-    <form @submit.prevent="addUser">
-      <input v-model="newUser.firstName" placeholder="Ime" />
-      <input v-model="newUser.lastName" placeholder="Prezime" />
-      <input v-model="newUser.email" placeholder="Email" />
+    <form @submit.prevent="dodajKorisnika">
+      <input v-model="noviKorisnik.korisnickoIme" placeholder="Korisnicko ime" />
+      <input v-model="noviKorisnik.lozinka" placeholder="Lozinka" />
+      <select aria-label="Razina ovlasti" v-model="noviKorisnik.razinaOvlasti">
+        <option>Administrator</option>
+        <option>Knjiznicar</option>
+        <option>Student</option>
+      </select>
       <button type="submit">Spremi</button>
     </form>
   </div>
@@ -43,33 +45,37 @@
 export default {
   data() {
     return {
-      users: [], // Popis korisnika
-      newUser: {
-        firstName: '',
-        lastName: '',
-        email: '',
+      korisnici: [], // Popis korisnika
+      noviKorisnik: {
+        korisnickoIme: '',
+        lozinka: '',
+        razinaOvlasti: 'Student',
       },
     };
   },
   methods: {
     // Dohvati popis korisnika
-    fetchUsers() {
+    dohvatiKorisnike() {
       this.$http
-        .get('/api/users')
+        .get('/korisnici')
         .then(({ data }) => {
-          this.users = data;
+          this.korisnici = data;
         })
         .catch((error) => {
           console.error('Greška prilikom dohvaćanja korisnika:', error);
         });
     },
-    addUser() {
+    dodajKorisnika() {
       this.$http
-        .post('/api/users', this.newUser)
+        .post('/korisnici', this.noviKorisnik)
         .then(() => {
           // Nakon uspješnog dodavanja, ažurirajte popis korisnika i resetirajte obrazac
-          this.fetchUsers(); // Ažuriranje popisa korisnika
-          this.newUser = { firstName: '', lastName: '', email: '' }; // Resetiranje obrasca
+          this.dohvatiKorisnike(); // Ažuriranje popisa korisnika
+          this.noviKorisnik = {
+            korisnickoIme: '',
+            lozinka: '',
+            razinaOvlasti: 'Student',
+          }; // Resetiranje obrasca
         })
         .catch((error) => {
           console.error('Greška prilikom dodavanja korisnika:', error);
@@ -77,12 +83,12 @@ export default {
     },
 
     // Uredi postojećeg korisnika (trebate implementirati Axios poziv)
-    editUser(user) {
+    izmjeniKorisnika(korisnik) {
       this.$http
-        .put(`/api/users/${user.id}`, user)
+        .put(`/api/korisniks/${korisnik.id}`, korisnik)
         .then(() => {
           // Nakon uspješnog uređivanja, ažurirajte popis korisnika
-          this.fetchUsers(); // Ažuriranje popisa korisnika
+          this.dohvatiKorisnike(); // Ažuriranje popisa korisnika
         })
         .catch((error) => {
           console.error('Greška prilikom uređivanja korisnika:', error);
@@ -90,12 +96,12 @@ export default {
     },
 
     // Obriši korisnika (trebate implementirati Axios poziv)
-    deleteUser(userId) {
+    izbrisiKorisnika(korisnikId) {
       this.$http
-        .delete(`/api/users/${userId}`)
+        .delete(`/korisnici/${korisnikId}`)
         .then(() => {
           // Nakon uspješnog brisanja, ažurirajte popis korisnika
-          this.fetchUsers(); // Ažuriranje popisa korisnika
+          this.dohvatiKorisnike(); // Ažuriranje popisa korisnika
         })
         .catch((error) => {
           console.error('Greška prilikom brisanja korisnika:', error);
@@ -103,7 +109,7 @@ export default {
     },
   },
   created() {
-    this.fetchUsers(); // Dohvati popis korisnika pri učitavanju komponente
+    this.dohvatiKorisnike(); // Dohvati popis korisnika pri učitavanju komponente
   },
 };
 </script>
