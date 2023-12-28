@@ -61,7 +61,7 @@ router.beforeEach(async (to, from, next) => {
     store.commit('setCheckedAuth');
   }
   if (to.meta.requiresAuth) {
-    if (store.state.isAuthenticated || _.intersection(store.state.user.razineOvlasti, to.meta.authority).length) {
+    if (store.state.isAuthenticated && _.intersection(store.state.user.razineOvlasti, to.meta.authority).length) {
       next();
     } else {
       next({ path: '/' });
