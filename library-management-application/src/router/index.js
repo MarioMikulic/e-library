@@ -17,6 +17,10 @@ const routes = [
   {
     path: '/admin',
     component: AdminDashboard,
+    meta: {
+      requiresAuth: true,
+      authority: ['Administrator', 'Knjiznicar'],
+    },
     children: [
       {
         path: 'users',

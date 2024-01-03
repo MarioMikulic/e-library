@@ -6,6 +6,10 @@ export default new Vuex.Store({
     isAuthenticated: false,
     checkedAuth: false,
   },
+  getters: {
+    user: (state) => state.user,
+    isAuthenticated: (state) => state.isAuthenticated,
+  },
   mutations: {
     setUser(state, user) {
       state.user = user;

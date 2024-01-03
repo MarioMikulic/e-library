@@ -4,12 +4,15 @@
       <span>eLibrary</span>
     </div>
     <div class="nav-right">
-      <router-link :to="item.link" v-for="item in navItems" :key="item.name" class="nav-item">{{item.name}}</router-link>
+      <router-link :to="item.link" v-for="item in filterItems(navItems)" :key="item.name" class="nav-item">{{item.name}}</router-link>
     </div>
   </div>
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
+import { intersection } from 'lodash';
+
 export default {
   data() {
     return {
@@ -17,13 +20,29 @@ export default {
         {
           name: 'Admin sučelje',
           link: '/admin',
+          authenticated: true,
+          role: ['Administrator', 'Knjiznicar'],
         },
         {
           name: 'Prijava',
           link: '/login',
+          authenticated: false,
+        },
+        {
+          name: 'Odjava',
+          link: '/logout',
+          authenticated: true,
         },
       ],
     };
+  },
+  computed: {
+    ...mapGetters(['user', 'isAuthenticated']),
+  },
+  methods: {
+    filterItems(items) {
+      return items.filter((i) => i.authenticated === this.isAuthenticated && (!i.role || intersection(this.user.razineOvlasti, i.role).length));
+    },
   },
 };
 </script>
