@@ -27,7 +27,9 @@ public class KorisnikService {
     public Korisnik update(UUID id, Korisnik entity) throws Exception {
 
         Korisnik dbEntity = findById(id).get();
-        dbEntity.setLozinka(entity.getLozinka());
+        if (entity.getLozinka() != null && !entity.getLozinka().trim().isEmpty()) {
+            dbEntity.setLozinka(entity.getLozinka());
+        }
         dbEntity.setKorisnickoIme(entity.getKorisnickoIme());
         dbEntity.setRazinaOvlasti(entity.getRazinaOvlasti());
         repo.save(dbEntity);
