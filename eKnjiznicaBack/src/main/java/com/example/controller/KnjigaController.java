@@ -52,7 +52,7 @@ public class KnjigaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
     public List<Knjiga> getAllKnjige() {
         return service.getAllKnjige();
     }

@@ -289,7 +289,7 @@ export default {
         Math.ceil((end.getTime() - start.getTime()) / millisecondsPerDay)
       );
 
-      return `${days} dana`;
+      return days === 1 ? "1 dan" : `${days} dana`;
     },
   },
   created() {
