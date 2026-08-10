@@ -5,6 +5,9 @@ import AdminDashboard from "@/components/AdminDashboard.vue";
 import UserManagement from "@/components/UserManagement.vue";
 import BookManagement from "@/components/BookManagement.vue";
 import GenreManagement from "@/components/GenreManagement.vue";
+import LibrarianDashboard from "@/components/LibrarianDashboard.vue";
+import LibrarianStudents from "@/components/LibrarianStudents.vue";
+import LibrarianStudentPlaceholder from "@/components/LibrarianStudentPlaceholder.vue";
 
 function getHomePath() {
   if (!store.state.isAuthenticated) {
@@ -56,13 +59,25 @@ const routes = [
   },
   {
     path: "/knjiznicar",
-    name: "librarian-placeholder",
-    component: () => import("../views/RolePlaceholder.vue"),
-    meta: {
-      requiresAuth: true,
-      role: "KNJIZNICAR",
-      title: "Knjiznicarsko sucelje jos nije implementirano.",
-    },
+    component: LibrarianDashboard,
+    meta: { requiresAuth: true, role: "KNJIZNICAR" },
+    children: [
+      {
+        path: "books",
+        component: BookManagement,
+        name: "librarian-books",
+      },
+      {
+        path: "students",
+        component: LibrarianStudents,
+        name: "librarian-students",
+      },
+      {
+        path: "students/:id",
+        component: LibrarianStudentPlaceholder,
+        name: "librarian-student-placeholder",
+      },
+    ],
   },
   {
     path: "/student",

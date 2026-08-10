@@ -5,6 +5,17 @@
     <p v-if="errorMessage">{{ errorMessage }}</p>
     <p v-if="successMessage">{{ successMessage }}</p>
 
+    <form @submit.prevent="searchBooks">
+      <input
+        v-model.trim="searchTerm"
+        placeholder="Pretrazi po naslovu ili autoru"
+      />
+      <button type="submit">Pretrazi</button>
+      <button v-if="searchTerm" type="button" @click="clearSearch">
+        Ocisti
+      </button>
+    </form>
+
     <p v-if="isLoading">Ucitavanje knjiga...</p>
 
     <table v-else-if="books.length">
@@ -97,6 +108,7 @@ export default {
       isSaving: false,
       errorMessage: "",
       successMessage: "",
+      searchTerm: "",
     };
   },
   computed: {
@@ -120,6 +132,32 @@ export default {
       } finally {
         this.isLoading = false;
       }
+    },
+    async searchBooks() {
+      this.isLoading = true;
+      this.errorMessage = "";
+
+      try {
+        if (!this.searchTerm) {
+          await this.fetchBooks();
+          return;
+        }
+
+        const { data } = await this.$http.get("/knjige/pretraga", {
+          params: {
+            search: this.searchTerm,
+          },
+        });
+        this.books = data;
+      } catch {
+        this.errorMessage = "Nije moguce pretraziti knjige.";
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async clearSearch() {
+      this.searchTerm = "";
+      await this.fetchBooks();
     },
     async fetchGenres() {
       try {
