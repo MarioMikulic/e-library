@@ -47,6 +47,15 @@ public class KnjigaService {
         return repo.findAll();
     }
 
+    public List<Knjiga> search(String search) {
+        if (search == null || search.trim().isEmpty()) {
+            return repo.findAll();
+        }
+
+        String query = search.trim();
+        return repo.findByNaslovContainingIgnoreCaseOrAutorContainingIgnoreCase(query, query);
+    }
+
     public List<Knjiga> pregledDostupnihKnjiga() {
         return repo.findByDostupnoKopija(BigInteger.ZERO);
     }

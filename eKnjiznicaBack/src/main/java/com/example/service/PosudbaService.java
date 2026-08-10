@@ -1,11 +1,17 @@
 package com.example.service;
 
+import com.example.model.Knjiga;
 import com.example.model.Posudba;
+import com.example.model.PovijestPosudbe;
+import com.example.repository.KnjigaRepository;
 import com.example.repository.PosudbaRepository;
+import com.example.repository.PovijestPosudbeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigInteger;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +21,12 @@ public class PosudbaService {
 
     @Autowired
     private PosudbaRepository repo;
+
+    @Autowired
+    private PovijestPosudbeRepository povijestRepo;
+
+    @Autowired
+    private KnjigaRepository knjigaRepo;
 
     public Optional<Posudba> findById(UUID id) throws Exception {
         return repo.findById(id);
@@ -43,5 +55,45 @@ public class PosudbaService {
 
     public List<Posudba> getAllPosudbe() {
         return repo.findAll();
+    }
+
+    public List<Posudba> getAktivnePosudbe() {
+        return repo.findByDatumVracanjaIsNull();
+    }
+
+    public List<Posudba> getAktivnePosudbeKorisnika(UUID korisnikId) {
+        return repo.findByKorisnikIdIdAndDatumVracanjaIsNull(korisnikId);
+    }
+
+    public List<Posudba> getAktivnePosudbeKnjige(UUID knjigaId) {
+        return repo.findByKnjigaIdIdAndDatumVracanjaIsNull(knjigaId);
+    }
+
+    @Transactional
+    public PovijestPosudbe vratiKnjigu(UUID posudbaId) throws Exception {
+        Posudba posudba = findById(posudbaId)
+                .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
+
+        if (posudba.getDatumVracanja() != null) {
+            throw new Exception("Knjiga je vec vracena!");
+        }
+
+        Date danas = new Date();
+        posudba.setDatumVracanja(danas);
+
+        PovijestPosudbe povijest = new PovijestPosudbe();
+        povijest.setKorisnikId(posudba.getKorisnikId());
+        povijest.setKnjigaId(posudba.getKnjigaId());
+        povijest.setDatumPosudbe(posudba.getDatumPosudbe());
+        povijest.setDatumVracanja(danas);
+        PovijestPosudbe spremljenaPovijest = povijestRepo.saveAndFlush(povijest);
+
+        Knjiga knjiga = posudba.getKnjigaId();
+        knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
+        knjigaRepo.save(knjiga);
+
+        repo.delete(posudba);
+
+        return spremljenaPovijest;
     }
 }

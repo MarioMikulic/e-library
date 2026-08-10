@@ -56,4 +56,10 @@ public class KorisnikController {
     public List<Korisnik> getAllKorisnici() {
         return service.getAllKorisnici();
     }
+
+    @GetMapping("studenti")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
+    public List<Korisnik> getStudenti(@RequestParam(required = false) String search) {
+        return service.getStudenti(search);
+    }
 }

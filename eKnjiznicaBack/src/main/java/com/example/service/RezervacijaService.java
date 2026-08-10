@@ -2,13 +2,15 @@ package com.example.service;
 
 import com.example.model.Knjiga;
 import com.example.model.Korisnik;
+import com.example.model.Posudba;
 import com.example.model.Rezervacija;
 import com.example.repository.KnjigaRepository;
 import com.example.repository.KorisnikRepository;
+import com.example.repository.PosudbaRepository;
 import com.example.repository.RezervacijaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
 import java.util.Date;
@@ -27,6 +29,9 @@ public class RezervacijaService {
 
     @Autowired
     private KnjigaRepository knjigaRepo;
+
+    @Autowired
+    private PosudbaRepository posudbaRepo;
 
     public Optional<Rezervacija> findById(UUID id) throws Exception {
         return repo.findById(id);
@@ -57,44 +62,80 @@ public class RezervacijaService {
         return repo.findAll();
     }
 
+    public List<Rezervacija> getAktivneRezervacije() {
+        return repo.findByDatumPreuzimanjaIsNull();
+    }
+
+    public List<Rezervacija> getAktivneRezervacijeKorisnika(UUID korisnikId) {
+        return repo.findByKorisnikIdIdAndDatumPreuzimanjaIsNull(korisnikId);
+    }
+
+    public List<Rezervacija> getAktivneRezervacijeKnjige(UUID knjigaId) {
+        return repo.findByKnjigaIdIdAndDatumPreuzimanjaIsNull(knjigaId);
+    }
+
+    @Transactional
     public boolean rezervirajKnjigu(UUID korisnikId, UUID knjigaId) throws Exception {
         Optional<Korisnik> korisnikOpt = korisnikRepo.findById(korisnikId);
         Optional<Knjiga> knjigaOpt = knjigaRepo.findById(knjigaId);
 
         if (!korisnikOpt.isPresent() || !knjigaOpt.isPresent()) {
-            throw new Exception("Korisnik ili knjiga nisu pronađeni!");
+            throw new Exception("Korisnik ili knjiga nisu pronadjeni!");
+        }
+
+        if (repo.findByKnjigaIdIdAndKorisnikIdIdAndDatumPreuzimanjaIsNull(knjigaId, korisnikId).isPresent()) {
+            throw new Exception("Korisnik vec ima aktivnu rezervaciju za ovu knjigu!");
         }
 
         Korisnik korisnik = korisnikOpt.get();
         Knjiga knjiga = knjigaOpt.get();
 
-        if (knjiga.getDostupnoKopija().compareTo(BigInteger.ZERO) > 0) {
-            Rezervacija rezervacija = new Rezervacija(korisnik, knjiga, new Date());
-            repo.save(rezervacija);
-
-            knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().subtract(BigInteger.ONE));
-            knjigaRepo.save(knjiga);
-
-            return true;
-        } else {
+        if (knjiga.getDostupnoKopija().compareTo(BigInteger.ZERO) <= 0) {
             throw new Exception("Knjiga nije dostupna za rezervaciju!");
         }
+
+        Rezervacija rezervacija = new Rezervacija(korisnik, knjiga, new Date());
+        repo.save(rezervacija);
+
+        knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().subtract(BigInteger.ONE));
+        knjigaRepo.save(knjiga);
+
+        return true;
     }
 
+    @Transactional
     public boolean otkaziRezervaciju(UUID korisnikId, UUID knjigaId) throws Exception {
-        Optional<Rezervacija> rezervacijaOpt = repo.findByKnjigaIdIdAndKorisnikIdId(knjigaId, korisnikId);
-        if (!rezervacijaOpt.isPresent()) {
-            throw new Exception("Nije pronađena rezervacija!");
-        } else {
-            Rezervacija rezervacija = rezervacijaOpt.get();
-            repo.delete(rezervacija);
+        Rezervacija rezervacija = repo.findByKnjigaIdIdAndKorisnikIdIdAndDatumPreuzimanjaIsNull(knjigaId, korisnikId)
+                .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
 
-            Knjiga knjiga = knjigaRepo.findById(knjigaId).orElse(null);
-            if (knjiga != null) {
-                knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
-                knjigaRepo.save(knjiga);
-            }
-        }
+        repo.delete(rezervacija);
+
+        Knjiga knjiga = rezervacija.getKnjigaId();
+        knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
+        knjigaRepo.save(knjiga);
+
         return true;
+    }
+
+    @Transactional
+    public Posudba potvrdiPreuzimanje(UUID rezervacijaId) throws Exception {
+        Rezervacija rezervacija = findById(rezervacijaId)
+                .orElseThrow(() -> new Exception("Rezervacija nije pronadjena!"));
+
+        if (rezervacija.getDatumPreuzimanja() != null) {
+            throw new Exception("Rezervacija je vec preuzeta!");
+        }
+
+        Date danas = new Date();
+        rezervacija.setDatumPreuzimanja(danas);
+        repo.save(rezervacija);
+
+        Posudba posudba = new Posudba();
+        posudba.setKorisnikId(rezervacija.getKorisnikId());
+        posudba.setKnjigaId(rezervacija.getKnjigaId());
+        posudba.setDatumPosudbe(danas);
+        posudba.setDatumVracanja(null);
+
+        return posudbaRepo.saveAndFlush(posudba);
     }
 }

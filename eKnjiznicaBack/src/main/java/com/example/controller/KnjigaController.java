@@ -57,6 +57,12 @@ public class KnjigaController {
         return service.getAllKnjige();
     }
 
+    @GetMapping("/pretraga")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
+    public List<Knjiga> search(@RequestParam(required = false) String search) {
+        return service.search(search);
+    }
+
     @GetMapping("/dostupneKnjige")
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
     public List<Knjiga> getAllDostupneKnjige() {

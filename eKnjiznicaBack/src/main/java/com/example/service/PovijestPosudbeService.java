@@ -44,4 +44,12 @@ public class PovijestPosudbeService {
     public List<PovijestPosudbe> getAllPovijesPosudbi() {
         return repo.findAll();
     }
+
+    public List<PovijestPosudbe> findByKorisnik(UUID korisnikId) {
+        return repo.findByKorisnikIdId(korisnikId);
+    }
+
+    public List<PovijestPosudbe> findByKnjiga(UUID knjigaId) {
+        return repo.findByKnjigaIdId(knjigaId);
+    }
 }

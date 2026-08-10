@@ -45,4 +45,15 @@ public class KorisnikService {
     public List<Korisnik> getAllKorisnici() {
         return repo.findAll();
     }
+
+    public List<Korisnik> getStudenti(String search) {
+        if (search == null || search.trim().isEmpty()) {
+            return repo.findByRazinaOvlasti(Korisnik.RazinaOvlasti.Student);
+        }
+
+        return repo.findByRazinaOvlastiAndKorisnickoImeContainingIgnoreCase(
+                Korisnik.RazinaOvlasti.Student,
+                search.trim()
+        );
+    }
 }
