@@ -21,7 +21,7 @@ public class KorisnikController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    private ResponseEntity insert(@RequestBody Korisnik entity) {
+    public ResponseEntity insert(@RequestBody Korisnik entity) {
         try {
             Korisnik korisnik = service.insert(entity);
             return new ResponseEntity(korisnik, HttpStatus.OK);

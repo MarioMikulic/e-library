@@ -21,7 +21,7 @@ public class RezervacijaController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
-    private ResponseEntity insert(@RequestBody Rezervacija entity) {
+    public ResponseEntity insert(@RequestBody Rezervacija entity) {
         try {
             Rezervacija rezervacija = service.insert(entity);
             return new ResponseEntity(rezervacija, HttpStatus.OK);

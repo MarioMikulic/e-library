@@ -21,7 +21,7 @@ public class PosudbaController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
-    private ResponseEntity insert(@RequestBody Posudba entity) {
+    public ResponseEntity insert(@RequestBody Posudba entity) {
         try {
             Posudba posudba = service.insert(entity);
             return new ResponseEntity(posudba, HttpStatus.OK);

@@ -52,7 +52,7 @@ export default {
           console.error("Greška prilikom dodavanja žanra:", error);
         });
     },
-    editGenre(genre) {
+    editGenre() {
       // Implementirajte funkcionalnost za uređivanje žanra
     },
     deleteGenre(genreId) {

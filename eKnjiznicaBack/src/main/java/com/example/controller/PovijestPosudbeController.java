@@ -21,7 +21,7 @@ public class PovijestPosudbeController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR') or hasRole('STUDENT')")
-    private ResponseEntity insert(@RequestBody PovijestPosudbe entity) {
+    public ResponseEntity insert(@RequestBody PovijestPosudbe entity) {
         try {
             PovijestPosudbe povijestPosudbe = service.insert(entity);
             return new ResponseEntity(povijestPosudbe, HttpStatus.OK);

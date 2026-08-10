@@ -21,7 +21,7 @@ public class ZanrController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
-    private ResponseEntity insert(@RequestBody Zanr entity) {
+    public ResponseEntity insert(@RequestBody Zanr entity) {
         try {
             Zanr zanr = service.insert(entity);
             return new ResponseEntity(zanr, HttpStatus.OK);

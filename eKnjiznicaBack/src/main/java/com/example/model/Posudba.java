@@ -14,7 +14,7 @@ import java.util.UUID;
 public class Posudba {
 
     @Id
-    @Type(type = "uuid-char")
+    @Type(type = "uuid-binary")
     @GeneratedValue(generator = "uuid2")
     @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
     @Column(columnDefinition = "BINARY(16)")

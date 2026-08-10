@@ -1,46 +1,57 @@
-import Vue from "vue";
-import Vuex from "vuex";
+import { createStore } from "vuex";
+import axios from "axios";
 
-Vue.use(Vuex);
-
-export default new Vuex.Store({
+export default createStore({
   state: {
     user: null,
+    role: null,
     isAuthenticated: false,
+    authChecked: false,
   },
   mutations: {
     setUser(state, user) {
       state.user = user;
+      state.role = user.role;
       state.isAuthenticated = true;
+    },
+    setAuthChecked(state, checked) {
+      state.authChecked = checked;
     },
     logout(state) {
       state.user = null;
+      state.role = null;
       state.isAuthenticated = false;
     },
   },
   actions: {
-    // Akcija za prijavu korisnika
     async login({ commit }, userData) {
+      const formData = new URLSearchParams();
+      formData.append("username", userData.username);
+      formData.append("password", userData.password);
+
+      const response = await axios.post("/api/login", formData, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      });
+      commit("setUser", response.data);
+      return response.data;
+    },
+    async fetchCurrentUser({ commit }) {
       try {
-        // Zamijenite '/api/login' sa stvarnim URL-om za prijavu na vašem back-endu
-        const response = await this.$http.post("/api/login", userData);
-        const user = response.data.user; // Pretpostavljamo da API vraća korisničke podatke
-        commit("setUser", user); // Pozovite mutaciju za postavljanje korisnika
-        return user; // Opciono, vratite korisnika za daljnju upotrebu
-      } catch (error) {
-        console.error("Pogreška pri prijavi:", error);
-        throw error; // Možete obraditi grešku ili je prosljeđivati dalje
+        const response = await axios.get("/api/me");
+        commit("setUser", response.data);
+      } catch {
+        commit("logout");
+      } finally {
+        commit("setAuthChecked", true);
       }
     },
-    // Akcija za odjavu korisnika
     async logout({ commit }) {
       try {
-        // Ovdje možete implementirati bilo kakvu logiku vezanu za odjavu, na primjer, pozivanje API-a za odjavu
-        // Nakon što je korisnik odjavljen, pozovite mutaciju za postavljanje korisnika na null i isAuthenticated na false
+        await axios.post("/api/logout");
+      } finally {
         commit("logout");
-      } catch (error) {
-        console.error("Pogreška pri odjavi:", error);
-        throw error; // Možete obraditi grešku ili je prosljeđivati dalje
       }
     },
   },

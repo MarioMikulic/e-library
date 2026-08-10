@@ -71,7 +71,7 @@ export default {
           console.error("Greška prilikom dodavanja knjige:", error);
         });
     },
-    editBook(book) {
+    editBook() {
       // Implementirajte funkcionalnost za uređivanje knjige
     },
     deleteBook(bookId) {

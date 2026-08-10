@@ -1,4 +1,5 @@
 com\example\service\KnjigaService.class
+com\example\controller\AuthController.class
 com\example\controller\PosudbaController.class
 com\example\Main.class
 com\example\repository\PovijestPosudbeRepository.class
@@ -7,15 +8,18 @@ com\example\controller\PovijestPosudbeController.class
 com\example\service\RezervacijaService.class
 com\example\model\Posudba.class
 com\example\model\Korisnik$RazinaOvlasti.class
+com\example\security\UserPrincipal$1.class
 com\example\model\Knjiga.class
 com\example\controller\RezervacijaController.class
 com\example\model\Rezervacija.class
 com\example\repository\RezervacijaRepository.class
+com\example\security\DatabaseUserDetailsService.class
 com\example\controller\KorisnikController.class
 com\example\service\PosudbaService.class
 com\example\service\ZanrService.class
 com\example\repository\KorisnikRepository.class
 com\example\repository\ZanrRepository.class
+com\example\security\UserPrincipal.class
 com\example\controller\KnjigaController.class
 com\example\model\Zanr.class
 com\example\repository\KnjigaRepository.class
