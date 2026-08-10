@@ -27,7 +27,9 @@
         <ul v-else-if="activeReservations.length">
           <li v-for="reservation in activeReservations" :key="reservation.id">
             <p>
-              <strong>{{ getBookTitle(reservation.knjigaId) }}</strong>
+              <router-link :to="getBookRoute(reservation.knjigaId)">
+                <strong>{{ getBookTitle(reservation.knjigaId) }}</strong>
+              </router-link>
               <span> - {{ getBookAuthor(reservation.knjigaId) }}</span>
             </p>
             <p>
@@ -56,16 +58,44 @@
         <ul v-else-if="activeLoans.length">
           <li v-for="loan in activeLoans" :key="loan.id">
             <p>
-              <strong>{{ getBookTitle(loan.knjigaId) }}</strong>
+              <router-link :to="getBookRoute(loan.knjigaId)">
+                <strong>{{ getBookTitle(loan.knjigaId) }}</strong>
+              </router-link>
               <span> - {{ getBookAuthor(loan.knjigaId) }}</span>
             </p>
             <p>Datum posudbe: {{ formatDate(loan.datumPosudbe) }}</p>
             <p v-if="loan.datumVracanja">
               Datum vracanja: {{ formatDate(loan.datumVracanja) }}
             </p>
+            <button
+              type="button"
+              :disabled="isReturningBook"
+              @click="returnBook(loan)"
+            >
+              Vrati knjigu
+            </button>
           </li>
         </ul>
         <p v-else>Nema aktivnih posudbi.</p>
+      </section>
+
+      <section>
+        <h4>Povijest posudbi</h4>
+        <p v-if="isLoadingHistory">Ucitavanje povijesti posudbi...</p>
+        <ul v-else-if="loanHistory.length">
+          <li v-for="historyItem in loanHistory" :key="historyItem.id">
+            <p>
+              <router-link :to="getBookRoute(historyItem.knjigaId)">
+                <strong>{{ getBookTitle(historyItem.knjigaId) }}</strong>
+              </router-link>
+              <span> - {{ getBookAuthor(historyItem.knjigaId) }}</span>
+            </p>
+            <p>Datum posudbe: {{ formatDate(historyItem.datumPosudbe) }}</p>
+            <p>Datum vracanja: {{ formatDate(historyItem.datumVracanja) }}</p>
+            <p>Trajanje: {{ getLoanDuration(historyItem) }}</p>
+          </li>
+        </ul>
+        <p v-else>Nema prethodnih posudbi.</p>
       </section>
     </template>
   </div>
@@ -79,10 +109,13 @@ export default {
       student: null,
       activeReservations: [],
       activeLoans: [],
+      loanHistory: [],
       isLoadingStudent: false,
       isLoadingReservations: false,
       isLoadingLoans: false,
+      isLoadingHistory: false,
       isConfirmingPickup: false,
+      isReturningBook: false,
       errorMessage: "",
       successMessage: "",
     };
@@ -103,6 +136,7 @@ export default {
         await Promise.all([
           this.fetchActiveReservations(),
           this.fetchActiveLoans(),
+          this.fetchLoanHistory(),
         ]);
       }
     },
@@ -111,6 +145,9 @@ export default {
       this.errorMessage = "";
       this.successMessage = "";
       this.student = null;
+      this.activeReservations = [];
+      this.activeLoans = [];
+      this.loanHistory = [];
 
       try {
         const { data } = await this.$http.get(`/korisnici/${this.studentId}`);
@@ -154,6 +191,20 @@ export default {
         this.isLoadingLoans = false;
       }
     },
+    async fetchLoanHistory() {
+      this.isLoadingHistory = true;
+
+      try {
+        const { data } = await this.$http.get(
+          `/povijestPosudbi/korisnik/${this.studentId}`
+        );
+        this.loanHistory = data;
+      } catch {
+        this.errorMessage = "Nije moguce dohvatiti povijest posudbi.";
+      } finally {
+        this.isLoadingHistory = false;
+      }
+    },
     async confirmPickup(reservation) {
       this.errorMessage = "";
       this.successMessage = "";
@@ -183,6 +234,35 @@ export default {
         this.isConfirmingPickup = false;
       }
     },
+    async returnBook(loan) {
+      this.errorMessage = "";
+      this.successMessage = "";
+
+      if (
+        !window.confirm(
+          `Potvrditi povrat knjige "${this.getBookTitle(loan.knjigaId)}"?`
+        )
+      ) {
+        return;
+      }
+
+      this.isReturningBook = true;
+
+      try {
+        await this.$http.post(`/posudbe/${loan.id}/vrati`);
+        this.successMessage = "Knjiga je uspjesno vracena.";
+        await Promise.all([this.fetchActiveLoans(), this.fetchLoanHistory()]);
+      } catch {
+        this.errorMessage = "Nije moguce evidentirati povrat knjige.";
+      } finally {
+        this.isReturningBook = false;
+      }
+    },
+    getBookRoute(book) {
+      return book && book.id
+        ? `/knjiznicar/books/${book.id}`
+        : "/knjiznicar/books";
+    },
     getBookTitle(book) {
       return book && book.naslov ? book.naslov : "Nepoznata knjiga";
     },
@@ -195,6 +275,21 @@ export default {
       }
 
       return new Date(value).toLocaleDateString("hr-HR");
+    },
+    getLoanDuration(historyItem) {
+      if (!historyItem.datumPosudbe || !historyItem.datumVracanja) {
+        return "Nije dostupno";
+      }
+
+      const start = new Date(historyItem.datumPosudbe);
+      const end = new Date(historyItem.datumVracanja);
+      const millisecondsPerDay = 1000 * 60 * 60 * 24;
+      const days = Math.max(
+        1,
+        Math.ceil((end.getTime() - start.getTime()) / millisecondsPerDay)
+      );
+
+      return `${days} dana`;
     },
   },
   created() {

@@ -8,6 +8,11 @@ import GenreManagement from "@/components/GenreManagement.vue";
 import LibrarianDashboard from "@/components/LibrarianDashboard.vue";
 import LibrarianStudents from "@/components/LibrarianStudents.vue";
 import LibrarianStudentPlaceholder from "@/components/LibrarianStudentPlaceholder.vue";
+import LibrarianBookDetails from "@/components/LibrarianBookDetails.vue";
+import StudentDashboard from "@/components/StudentDashboard.vue";
+import StudentBooks from "@/components/StudentBooks.vue";
+import StudentBookDetails from "@/components/StudentBookDetails.vue";
+import StudentActivitiesPlaceholder from "@/components/StudentActivitiesPlaceholder.vue";
 
 function getHomePath() {
   if (!store.state.isAuthenticated) {
@@ -68,6 +73,11 @@ const routes = [
         name: "librarian-books",
       },
       {
+        path: "books/:id",
+        component: LibrarianBookDetails,
+        name: "librarian-book-details",
+      },
+      {
         path: "students",
         component: LibrarianStudents,
         name: "librarian-students",
@@ -81,13 +91,25 @@ const routes = [
   },
   {
     path: "/student",
-    name: "student-placeholder",
-    component: () => import("../views/RolePlaceholder.vue"),
-    meta: {
-      requiresAuth: true,
-      role: "STUDENT",
-      title: "Studentsko sucelje jos nije implementirano.",
-    },
+    component: StudentDashboard,
+    meta: { requiresAuth: true, role: "STUDENT" },
+    children: [
+      {
+        path: "books",
+        component: StudentBooks,
+        name: "student-books",
+      },
+      {
+        path: "books/:id",
+        component: StudentBookDetails,
+        name: "student-book-details",
+      },
+      {
+        path: "activities",
+        component: StudentActivitiesPlaceholder,
+        name: "student-activities-placeholder",
+      },
+    ],
   },
 ];
 

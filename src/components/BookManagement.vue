@@ -37,6 +37,12 @@
           <td>{{ getGenreName(book.zanrId) }}</td>
           <td>{{ book.dostupnoKopija }}</td>
           <td>
+            <router-link
+              v-if="isLibrarianRoute"
+              :to="`/knjiznicar/books/${book.id}`"
+            >
+              Pregled
+            </router-link>
             <button type="button" @click="editBook(book)">Uredi</button>
             <button type="button" @click="deleteBook(book)">Obrisi</button>
           </td>
@@ -117,6 +123,9 @@ export default {
     },
     maxPublicationYear() {
       return new Date().getFullYear() + 1;
+    },
+    isLibrarianRoute() {
+      return this.$route.path.startsWith("/knjiznicar");
     },
   },
   methods: {
