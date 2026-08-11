@@ -7,12 +7,12 @@ import BookManagement from "@/components/BookManagement.vue";
 import GenreManagement from "@/components/GenreManagement.vue";
 import LibrarianDashboard from "@/components/LibrarianDashboard.vue";
 import LibrarianStudents from "@/components/LibrarianStudents.vue";
-import LibrarianStudentPlaceholder from "@/components/LibrarianStudentPlaceholder.vue";
+import LibrarianStudentDetails from "@/components/LibrarianStudentDetails.vue";
 import LibrarianBookDetails from "@/components/LibrarianBookDetails.vue";
 import StudentDashboard from "@/components/StudentDashboard.vue";
 import StudentBooks from "@/components/StudentBooks.vue";
 import StudentBookDetails from "@/components/StudentBookDetails.vue";
-import StudentActivitiesPlaceholder from "@/components/StudentActivitiesPlaceholder.vue";
+import StudentActivities from "@/components/StudentActivities.vue";
 
 function getHomePath() {
   if (!store.state.isAuthenticated) {
@@ -84,8 +84,8 @@ const routes = [
       },
       {
         path: "students/:id",
-        component: LibrarianStudentPlaceholder,
-        name: "librarian-student-placeholder",
+        component: LibrarianStudentDetails,
+        name: "librarian-student-details",
       },
     ],
   },
@@ -106,8 +106,8 @@ const routes = [
       },
       {
         path: "activities",
-        component: StudentActivitiesPlaceholder,
-        name: "student-activities-placeholder",
+        component: StudentActivities,
+        name: "student-activities",
       },
     ],
   },

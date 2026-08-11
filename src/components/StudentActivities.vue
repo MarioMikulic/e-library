@@ -146,7 +146,7 @@
 
 <script>
 export default {
-  name: "StudentActivitiesPlaceholder",
+  name: "StudentActivities",
   data() {
     return {
       activeReservations: [],

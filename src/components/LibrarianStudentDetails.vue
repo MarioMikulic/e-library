@@ -178,7 +178,7 @@
 
 <script>
 export default {
-  name: "LibrarianStudentPlaceholder",
+  name: "LibrarianStudentDetails",
   data() {
     return {
       student: null,
