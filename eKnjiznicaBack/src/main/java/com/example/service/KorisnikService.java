@@ -4,6 +4,7 @@ import com.example.model.Korisnik;
 import com.example.repository.KorisnikRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,11 +17,17 @@ public class KorisnikService {
     @Autowired
     private KorisnikRepository repo;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public Optional<Korisnik> findById(UUID id) throws Exception {
         return repo.findById(id);
     }
 
     public Korisnik insert(Korisnik entity) throws Exception {
+        if (entity.getLozinka() != null && !entity.getLozinka().trim().isEmpty()) {
+            entity.setLozinka(encodePasswordIfNeeded(entity.getLozinka()));
+        }
         return repo.saveAndFlush(entity);
     }
 
@@ -28,7 +35,7 @@ public class KorisnikService {
 
         Korisnik dbEntity = findById(id).get();
         if (entity.getLozinka() != null && !entity.getLozinka().trim().isEmpty()) {
-            dbEntity.setLozinka(entity.getLozinka());
+            dbEntity.setLozinka(encodePasswordIfNeeded(entity.getLozinka()));
         }
         dbEntity.setKorisnickoIme(entity.getKorisnickoIme());
         dbEntity.setRazinaOvlasti(entity.getRazinaOvlasti());
@@ -55,5 +62,13 @@ public class KorisnikService {
                 Korisnik.RazinaOvlasti.Student,
                 search.trim()
         );
+    }
+
+    private String encodePasswordIfNeeded(String password) {
+        if (password.startsWith("$2a$") || password.startsWith("$2b$") || password.startsWith("$2y$")) {
+            return password;
+        }
+
+        return passwordEncoder.encode(password);
     }
 }
