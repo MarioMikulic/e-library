@@ -1,66 +1,119 @@
 <template>
-  <div>
-    <h2>Upravljanje korisnicima</h2>
+  <div class="content-stack">
+    <header class="page-header">
+      <h2>Upravljanje korisnicima</h2>
+      <p>Dodajte i održavajte korisničke račune studenata i knjižničara.</p>
+    </header>
 
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <p v-if="successMessage">{{ successMessage }}</p>
+    <p v-if="errorMessage" class="message message-error">{{ errorMessage }}</p>
+    <p v-if="successMessage" class="message message-success">
+      {{ successMessage }}
+    </p>
 
-    <p v-if="isLoading">Ucitavanje korisnika...</p>
+    <section class="data-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Popis korisnika</h3>
+          <p>Lozinke se ne prikazuju u tablici.</p>
+        </div>
+      </div>
 
-    <table v-else-if="users.length">
-      <thead>
-        <tr>
-          <th>Korisnicko ime</th>
-          <th>Razina ovlasti</th>
-          <th>Akcije</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="user in users" :key="user.id">
-          <td>{{ user.korisnickoIme }}</td>
-          <td>{{ user.razinaOvlasti }}</td>
-          <td>
-            <button type="button" @click="editUser(user)">Uredi</button>
-            <button type="button" @click="deleteUser(user)">Obrisi</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <p v-if="isLoading" class="message-loading">Učitavanje korisnika...</p>
 
-    <p v-else>Trenutno nema korisnika.</p>
+      <div v-else-if="users.length" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Korisničko ime</th>
+              <th>Razina ovlasti</th>
+              <th>Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="user in users" :key="user.id">
+              <td>
+                <strong>{{ user.korisnickoIme }}</strong>
+              </td>
+              <td>
+                <span class="badge">{{ displayRole(user.razinaOvlasti) }}</span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    @click="editUser(user)"
+                  >
+                    Uredi
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    @click="deleteUser(user)"
+                  >
+                    Obriši
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <h3>{{ isEditing ? "Uredi korisnika" : "Dodaj korisnika" }}</h3>
-    <form @submit.prevent="saveUser">
-      <label>
-        Korisnicko ime
-        <input v-model.trim="userForm.korisnickoIme" />
-      </label>
+      <p v-else class="message-empty">Trenutno nema korisnika.</p>
+    </section>
 
-      <label>
-        {{ isEditing ? "Nova lozinka" : "Lozinka" }}
-        <input
-          v-model="userForm.lozinka"
-          type="password"
-          :placeholder="isEditing ? 'Ostavi prazno za postojecu lozinku' : ''"
-        />
-      </label>
+    <section class="form-panel">
+      <div class="panel-header">
+        <div>
+          <h3>{{ isEditing ? "Uredi korisnika" : "Dodaj korisnika" }}</h3>
+          <p>Administracija je namijenjena studentima i knjižničarima.</p>
+        </div>
+      </div>
 
-      <label>
-        Razina ovlasti
-        <select v-model="userForm.razinaOvlasti">
-          <option disabled value="">Odaberi razinu ovlasti</option>
-          <option value="Student">Student</option>
-          <option value="Knjiznicar">Knjiznicar</option>
-        </select>
-      </label>
+      <form @submit.prevent="saveUser">
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Korisničko ime</span>
+            <input v-model.trim="userForm.korisnickoIme" />
+          </label>
 
-      <button type="submit" :disabled="isSaving">
-        {{ isEditing ? "Spremi izmjenu" : "Dodaj" }}
-      </button>
-      <button v-if="isEditing" type="button" @click="cancelEdit">
-        Odustani
-      </button>
-    </form>
+          <label class="form-field">
+            <span>{{ isEditing ? "Nova lozinka" : "Lozinka" }}</span>
+            <input
+              v-model="userForm.lozinka"
+              type="password"
+              :placeholder="
+                isEditing ? 'Ostavi prazno za postojeću lozinku' : ''
+              "
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Razina ovlasti</span>
+            <select v-model="userForm.razinaOvlasti">
+              <option disabled value="">Odaberi razinu ovlasti</option>
+              <option value="Student">Student</option>
+              <option value="Knjiznicar">Knjižničar</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" :disabled="isSaving">
+            {{ isEditing ? "Spremi izmjenu" : "Dodaj" }}
+          </button>
+          <button
+            v-if="isEditing"
+            type="button"
+            class="btn-secondary"
+            @click="cancelEdit"
+          >
+            Odustani
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>
 
@@ -100,7 +153,7 @@ export default {
         const { data } = await this.$http.get("/korisnici");
         this.users = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti korisnike.";
+        this.errorMessage = "Nije moguće dohvatiti korisnike.";
       } finally {
         this.isLoading = false;
       }
@@ -110,7 +163,7 @@ export default {
       this.successMessage = "";
 
       if (!this.userForm.korisnickoIme) {
-        this.errorMessage = "Korisnicko ime je obavezno.";
+        this.errorMessage = "Korisničko ime je obavezno.";
         return;
       }
 
@@ -138,18 +191,18 @@ export default {
       try {
         if (this.isEditing) {
           await this.$http.put(`/korisnici/${this.editingUserId}`, payload);
-          this.successMessage = "Korisnik je uspjesno izmijenjen.";
+          this.successMessage = "Korisnik je uspješno izmijenjen.";
         } else {
           await this.$http.post("/korisnici", payload);
-          this.successMessage = "Korisnik je uspjesno dodan.";
+          this.successMessage = "Korisnik je uspješno dodan.";
         }
 
         this.resetForm();
         await this.fetchUsers();
       } catch {
         this.errorMessage = this.isEditing
-          ? "Nije moguce izmijeniti korisnika. Provjerite korisnicko ime."
-          : "Nije moguce dodati korisnika. Provjerite korisnicko ime.";
+          ? "Nije moguće izmijeniti korisnika. Provjerite korisničko ime."
+          : "Nije moguće dodati korisnika. Provjerite korisničko ime.";
       } finally {
         this.isSaving = false;
       }
@@ -173,31 +226,38 @@ export default {
 
       if (user.id === this.currentUserId) {
         this.errorMessage =
-          "Ne mozete obrisati trenutno prijavljenog administratora.";
+          "Ne možete obrisati trenutno prijavljenog administratora.";
         return;
       }
 
       if (
-        !window.confirm(`Zelite li obrisati korisnika "${user.korisnickoIme}"?`)
+        !window.confirm(`Želite li obrisati korisnika "${user.korisnickoIme}"?`)
       ) {
         return;
       }
 
       try {
         await this.$http.delete(`/korisnici/${user.id}`);
-        this.successMessage = "Korisnik je uspjesno obrisan.";
+        this.successMessage = "Korisnik je uspješno obrisan.";
         if (this.editingUserId === user.id) {
           this.resetForm();
         }
         await this.fetchUsers();
       } catch {
         this.errorMessage =
-          "Nije moguce obrisati korisnika. Provjerite je li povezan s drugim podacima.";
+          "Nije moguće obrisati korisnika. Provjerite je li povezan s drugim podacima.";
       }
     },
     resetForm() {
       this.editingUserId = null;
       this.userForm = emptyUserForm();
+    },
+    displayRole(role) {
+      if (role === "Knjiznicar") {
+        return "Knjižničar";
+      }
+
+      return role;
     },
   },
   created() {

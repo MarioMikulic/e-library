@@ -1,101 +1,176 @@
 <template>
-  <div>
-    <h3>Kartica studenta</h3>
+  <div class="content-stack">
+    <header class="page-header">
+      <h3>Kartica studenta</h3>
+      <p v-if="student">{{ student.korisnickoIme }}</p>
+    </header>
 
-    <nav>
-      <router-link to="/knjiznicar/students">Natrag na studente</router-link>
-      <router-link to="/knjiznicar">Knjiznicarski dashboard</router-link>
+    <nav class="page-actions" aria-label="Navigacija kartice studenta">
+      <router-link class="action-link" to="/knjiznicar/students">
+        Natrag na studente
+      </router-link>
+      <router-link class="action-link" to="/knjiznicar">
+        Knjižničarski dashboard
+      </router-link>
     </nav>
 
-    <p v-if="isLoadingStudent">Ucitavanje studenta...</p>
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <p v-if="successMessage">{{ successMessage }}</p>
+    <p v-if="isLoadingStudent" class="message-loading">
+      Učitavanje studenta...
+    </p>
+    <p v-if="errorMessage" class="message message-error">{{ errorMessage }}</p>
+    <p v-if="successMessage" class="message message-success">
+      {{ successMessage }}
+    </p>
 
-    <section v-if="student">
-      <p><strong>Korisnicko ime:</strong> {{ student.korisnickoIme }}</p>
-      <p><strong>Razina ovlasti:</strong> {{ student.razinaOvlasti }}</p>
+    <section v-if="student" class="detail-card">
+      <div class="panel-header">
+        <div>
+          <h3>{{ student.korisnickoIme }}</h3>
+          <p>Korisnička kartica i pregled aktivnosti.</p>
+        </div>
+        <span class="badge">{{ displayRole(student.razinaOvlasti) }}</span>
+      </div>
 
-      <p v-if="!isStudent">
+      <p v-if="!isStudent" class="message message-error">
         Odabrani korisnik nije student i ova kartica nije dostupna za njega.
       </p>
     </section>
 
     <template v-if="student && isStudent">
-      <section>
-        <h4>Aktivne rezervacije</h4>
-        <p v-if="isLoadingReservations">Ucitavanje aktivnih rezervacija...</p>
-        <ul v-else-if="activeReservations.length">
-          <li v-for="reservation in activeReservations" :key="reservation.id">
-            <p>
-              <router-link :to="getBookRoute(reservation.knjigaId)">
-                <strong>{{ getBookTitle(reservation.knjigaId) }}</strong>
-              </router-link>
-              <span> - {{ getBookAuthor(reservation.knjigaId) }}</span>
-            </p>
-            <p>
-              Datum rezervacije: {{ formatDate(reservation.datumRezervacije) }}
-            </p>
-            <p>
-              Datum preuzimanja:
-              {{ formatDate(reservation.datumPreuzimanja) || "Nije preuzeta" }}
-            </p>
-            <button
-              v-if="!reservation.datumPreuzimanja"
-              type="button"
-              :disabled="isConfirmingPickup"
-              @click="confirmPickup(reservation)"
-            >
-              Potvrdi preuzimanje
-            </button>
+      <section class="list-section">
+        <div class="panel-header">
+          <div>
+            <h4>Aktivne rezervacije</h4>
+            <p>Rezervacije koje čekaju fizičko preuzimanje.</p>
+          </div>
+        </div>
+
+        <p v-if="isLoadingReservations" class="message-loading">
+          Učitavanje aktivnih rezervacija...
+        </p>
+        <ul v-else-if="activeReservations.length" class="item-list">
+          <li
+            v-for="reservation in activeReservations"
+            :key="reservation.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <div>
+                <router-link
+                  class="list-item-title"
+                  :to="getBookRoute(reservation.knjigaId)"
+                >
+                  {{ getBookTitle(reservation.knjigaId) }}
+                </router-link>
+                <p>{{ getBookAuthor(reservation.knjigaId) }}</p>
+                <p>
+                  Datum rezervacije:
+                  {{ formatDate(reservation.datumRezervacije) }}
+                </p>
+                <p>
+                  Datum preuzimanja:
+                  {{
+                    formatDate(reservation.datumPreuzimanja) || "Nije preuzeta"
+                  }}
+                </p>
+              </div>
+              <span class="badge badge-warning">Rezervirano</span>
+            </div>
+            <div class="form-actions">
+              <button
+                v-if="!reservation.datumPreuzimanja"
+                type="button"
+                :disabled="isConfirmingPickup"
+                @click="confirmPickup(reservation)"
+              >
+                Potvrdi preuzimanje
+              </button>
+            </div>
           </li>
         </ul>
-        <p v-else>Nema aktivnih rezervacija.</p>
+        <p v-else class="message-empty">Nema aktivnih rezervacija.</p>
       </section>
 
-      <section>
-        <h4>Aktivne posudbe</h4>
-        <p v-if="isLoadingLoans">Ucitavanje aktivnih posudbi...</p>
-        <ul v-else-if="activeLoans.length">
-          <li v-for="loan in activeLoans" :key="loan.id">
-            <p>
-              <router-link :to="getBookRoute(loan.knjigaId)">
-                <strong>{{ getBookTitle(loan.knjigaId) }}</strong>
-              </router-link>
-              <span> - {{ getBookAuthor(loan.knjigaId) }}</span>
-            </p>
-            <p>Datum posudbe: {{ formatDate(loan.datumPosudbe) }}</p>
-            <p v-if="loan.datumVracanja">
-              Datum vracanja: {{ formatDate(loan.datumVracanja) }}
-            </p>
-            <button
-              type="button"
-              :disabled="isReturningBook"
-              @click="returnBook(loan)"
-            >
-              Vrati knjigu
-            </button>
+      <section class="list-section">
+        <div class="panel-header">
+          <div>
+            <h4>Aktivne posudbe</h4>
+            <p>Knjige koje su trenutno zadužene kod studenta.</p>
+          </div>
+        </div>
+
+        <p v-if="isLoadingLoans" class="message-loading">
+          Učitavanje aktivnih posudbi...
+        </p>
+        <ul v-else-if="activeLoans.length" class="item-list">
+          <li v-for="loan in activeLoans" :key="loan.id" class="list-item">
+            <div class="list-item-header">
+              <div>
+                <router-link
+                  class="list-item-title"
+                  :to="getBookRoute(loan.knjigaId)"
+                >
+                  {{ getBookTitle(loan.knjigaId) }}
+                </router-link>
+                <p>{{ getBookAuthor(loan.knjigaId) }}</p>
+                <p>Datum posudbe: {{ formatDate(loan.datumPosudbe) }}</p>
+                <p v-if="loan.datumVracanja">
+                  Datum vraćanja: {{ formatDate(loan.datumVracanja) }}
+                </p>
+              </div>
+              <span class="badge">Posuđeno</span>
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                :disabled="isReturningBook"
+                @click="returnBook(loan)"
+              >
+                Vrati knjigu
+              </button>
+            </div>
           </li>
         </ul>
-        <p v-else>Nema aktivnih posudbi.</p>
+        <p v-else class="message-empty">Nema aktivnih posudbi.</p>
       </section>
 
-      <section>
-        <h4>Povijest posudbi</h4>
-        <p v-if="isLoadingHistory">Ucitavanje povijesti posudbi...</p>
-        <ul v-else-if="loanHistory.length">
-          <li v-for="historyItem in loanHistory" :key="historyItem.id">
-            <p>
-              <router-link :to="getBookRoute(historyItem.knjigaId)">
-                <strong>{{ getBookTitle(historyItem.knjigaId) }}</strong>
-              </router-link>
-              <span> - {{ getBookAuthor(historyItem.knjigaId) }}</span>
-            </p>
-            <p>Datum posudbe: {{ formatDate(historyItem.datumPosudbe) }}</p>
-            <p>Datum vracanja: {{ formatDate(historyItem.datumVracanja) }}</p>
-            <p>Trajanje: {{ getLoanDuration(historyItem) }}</p>
+      <section class="list-section">
+        <div class="panel-header">
+          <div>
+            <h4>Povijest posudbi</h4>
+            <p>Knjige koje je student ranije posuđivao.</p>
+          </div>
+        </div>
+
+        <p v-if="isLoadingHistory" class="message-loading">
+          Učitavanje povijesti posudbi...
+        </p>
+        <ul v-else-if="loanHistory.length" class="item-list">
+          <li
+            v-for="historyItem in loanHistory"
+            :key="historyItem.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <div>
+                <router-link
+                  class="list-item-title"
+                  :to="getBookRoute(historyItem.knjigaId)"
+                >
+                  {{ getBookTitle(historyItem.knjigaId) }}
+                </router-link>
+                <p>{{ getBookAuthor(historyItem.knjigaId) }}</p>
+                <p>Datum posudbe: {{ formatDate(historyItem.datumPosudbe) }}</p>
+                <p>
+                  Datum vraćanja: {{ formatDate(historyItem.datumVracanja) }}
+                </p>
+                <p>Trajanje: {{ getLoanDuration(historyItem) }}</p>
+              </div>
+              <span class="badge badge-success">Vraćeno</span>
+            </div>
           </li>
         </ul>
-        <p v-else>Nema prethodnih posudbi.</p>
+        <p v-else class="message-empty">Nema prethodnih posudbi.</p>
       </section>
     </template>
   </div>
@@ -152,13 +227,13 @@ export default {
       try {
         const { data } = await this.$http.get(`/korisnici/${this.studentId}`);
         if (!data) {
-          this.errorMessage = "Student nije pronadjen.";
+          this.errorMessage = "Student nije pronađen.";
           return;
         }
 
         this.student = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti podatke o studentu.";
+        this.errorMessage = "Nije moguće dohvatiti podatke o studentu.";
       } finally {
         this.isLoadingStudent = false;
       }
@@ -172,7 +247,7 @@ export default {
         );
         this.activeReservations = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti aktivne rezervacije.";
+        this.errorMessage = "Nije moguće dohvatiti aktivne rezervacije.";
       } finally {
         this.isLoadingReservations = false;
       }
@@ -186,7 +261,7 @@ export default {
         );
         this.activeLoans = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti aktivne posudbe.";
+        this.errorMessage = "Nije moguće dohvatiti aktivne posudbe.";
       } finally {
         this.isLoadingLoans = false;
       }
@@ -200,7 +275,7 @@ export default {
         );
         this.loanHistory = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti povijest posudbi.";
+        this.errorMessage = "Nije moguće dohvatiti povijest posudbi.";
       } finally {
         this.isLoadingHistory = false;
       }
@@ -223,13 +298,13 @@ export default {
 
       try {
         await this.$http.post(`/rezervacije/${reservation.id}/preuzmi`);
-        this.successMessage = "Preuzimanje je uspjesno potvrdjeno.";
+        this.successMessage = "Preuzimanje je uspješno potvrđeno.";
         await Promise.all([
           this.fetchActiveReservations(),
           this.fetchActiveLoans(),
         ]);
       } catch {
-        this.errorMessage = "Nije moguce potvrditi preuzimanje rezervacije.";
+        this.errorMessage = "Nije moguće potvrditi preuzimanje rezervacije.";
       } finally {
         this.isConfirmingPickup = false;
       }
@@ -250,10 +325,10 @@ export default {
 
       try {
         await this.$http.post(`/posudbe/${loan.id}/vrati`);
-        this.successMessage = "Knjiga je uspjesno vracena.";
+        this.successMessage = "Knjiga je uspješno vraćena.";
         await Promise.all([this.fetchActiveLoans(), this.fetchLoanHistory()]);
       } catch {
-        this.errorMessage = "Nije moguce evidentirati povrat knjige.";
+        this.errorMessage = "Nije moguće evidentirati povrat knjige.";
       } finally {
         this.isReturningBook = false;
       }
@@ -290,6 +365,13 @@ export default {
       );
 
       return days === 1 ? "1 dan" : `${days} dana`;
+    },
+    displayRole(role) {
+      if (role === "Knjiznicar") {
+        return "Knjižničar";
+      }
+
+      return role;
     },
   },
   created() {

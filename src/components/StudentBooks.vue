@@ -1,50 +1,84 @@
 <template>
-  <div>
-    <h3>Knjige</h3>
+  <div class="content-stack">
+    <header class="page-header">
+      <h3>Knjige</h3>
+      <p>Pretražite katalog i otvorite karticu knjige za rezervaciju.</p>
+    </header>
 
-    <p v-if="errorMessage">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="message message-error">{{ errorMessage }}</p>
 
-    <form @submit.prevent="searchBooks">
-      <input
-        v-model.trim="searchTerm"
-        placeholder="Pretrazi po naslovu ili autoru"
-      />
-      <button type="submit">Pretrazi</button>
-      <button v-if="searchTerm" type="button" @click="clearSearch">
-        Ocisti
-      </button>
-    </form>
+    <section class="data-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Katalog knjiga</h3>
+          <p>Pretraga radi po naslovu i autoru.</p>
+        </div>
+      </div>
 
-    <p v-if="isLoading">Ucitavanje knjiga...</p>
+      <form class="toolbar" @submit.prevent="searchBooks">
+        <input
+          v-model.trim="searchTerm"
+          placeholder="Pretraži po naslovu ili autoru"
+          aria-label="Pretraži knjige"
+        />
+        <button type="submit">Pretraži</button>
+        <button
+          v-if="searchTerm"
+          type="button"
+          class="btn-secondary"
+          @click="clearSearch"
+        >
+          Očisti
+        </button>
+      </form>
 
-    <table v-else-if="books.length">
-      <thead>
-        <tr>
-          <th>Naslov</th>
-          <th>Autor</th>
-          <th>Godina izdanja</th>
-          <th>Zanr</th>
-          <th>Dostupno kopija</th>
-          <th>Akcije</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="book in books" :key="book.id">
-          <td>{{ book.naslov }}</td>
-          <td>{{ book.autor }}</td>
-          <td>{{ book.godinaIzdanja }}</td>
-          <td>{{ getGenreName(book.zanrId) }}</td>
-          <td>{{ book.dostupnoKopija }}</td>
-          <td>
-            <router-link :to="`/student/books/${book.id}`">
-              Pregled
-            </router-link>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <p v-if="isLoading" class="message-loading">Učitavanje knjiga...</p>
 
-    <p v-else>Trenutno nema knjiga.</p>
+      <div v-else-if="books.length" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Naslov</th>
+              <th>Autor</th>
+              <th>Godina izdanja</th>
+              <th>Žanr</th>
+              <th>Dostupno kopija</th>
+              <th>Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="book in books" :key="book.id">
+              <td>
+                <strong>{{ book.naslov }}</strong>
+              </td>
+              <td>{{ book.autor }}</td>
+              <td>{{ book.godinaIzdanja }}</td>
+              <td>{{ getGenreName(book.zanrId) }}</td>
+              <td>
+                <span
+                  class="badge"
+                  :class="
+                    book.dostupnoKopija > 0 ? 'badge-success' : 'badge-danger'
+                  "
+                >
+                  {{ book.dostupnoKopija > 0 ? "Dostupno" : "Nedostupno" }}
+                </span>
+              </td>
+              <td>
+                <router-link
+                  class="action-link"
+                  :to="`/student/books/${book.id}`"
+                >
+                  Pregled
+                </router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p v-else class="message-empty">Trenutno nema knjiga.</p>
+    </section>
   </div>
 </template>
 
@@ -68,7 +102,7 @@ export default {
         const { data } = await this.$http.get("/knjige");
         this.books = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti knjige.";
+        this.errorMessage = "Nije moguće dohvatiti knjige.";
       } finally {
         this.isLoading = false;
       }
@@ -90,7 +124,7 @@ export default {
         });
         this.books = data;
       } catch {
-        this.errorMessage = "Nije moguce pretraziti knjige.";
+        this.errorMessage = "Nije moguće pretražiti knjige.";
       } finally {
         this.isLoading = false;
       }
@@ -100,7 +134,7 @@ export default {
       await this.fetchBooks();
     },
     getGenreName(genre) {
-      return genre && genre.naziv ? genre.naziv : "Bez zanra";
+      return genre && genre.naziv ? genre.naziv : "Bez žanra";
     },
   },
   created() {

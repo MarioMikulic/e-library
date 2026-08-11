@@ -1,96 +1,169 @@
 <template>
-  <div>
-    <h2>Upravljanje knjigama</h2>
+  <div class="content-stack">
+    <header class="page-header">
+      <h2>Upravljanje knjigama</h2>
+      <p>Pregledajte, pretražite i održavajte knjižni fond knjižnice.</p>
+    </header>
 
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <p v-if="successMessage">{{ successMessage }}</p>
+    <p v-if="errorMessage" class="message message-error">{{ errorMessage }}</p>
+    <p v-if="successMessage" class="message message-success">
+      {{ successMessage }}
+    </p>
 
-    <form @submit.prevent="searchBooks">
-      <input
-        v-model.trim="searchTerm"
-        placeholder="Pretrazi po naslovu ili autoru"
-      />
-      <button type="submit">Pretrazi</button>
-      <button v-if="searchTerm" type="button" @click="clearSearch">
-        Ocisti
-      </button>
-    </form>
+    <section class="data-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Popis knjiga</h3>
+          <p>Pretraga radi po naslovu i autoru.</p>
+        </div>
+      </div>
 
-    <p v-if="isLoading">Ucitavanje knjiga...</p>
+      <form class="toolbar" @submit.prevent="searchBooks">
+        <input
+          v-model.trim="searchTerm"
+          placeholder="Pretraži po naslovu ili autoru"
+          aria-label="Pretraži knjige"
+        />
+        <button type="submit">Pretraži</button>
+        <button
+          v-if="searchTerm"
+          type="button"
+          class="btn-secondary"
+          @click="clearSearch"
+        >
+          Očisti
+        </button>
+      </form>
 
-    <table v-else-if="books.length">
-      <thead>
-        <tr>
-          <th>Naslov</th>
-          <th>Autor</th>
-          <th>Godina izdanja</th>
-          <th>Zanr</th>
-          <th>Dostupno kopija</th>
-          <th>Akcije</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="book in books" :key="book.id">
-          <td>{{ book.naslov }}</td>
-          <td>{{ book.autor }}</td>
-          <td>{{ book.godinaIzdanja }}</td>
-          <td>{{ getGenreName(book.zanrId) }}</td>
-          <td>{{ book.dostupnoKopija }}</td>
-          <td>
-            <router-link
-              v-if="isLibrarianRoute"
-              :to="`/knjiznicar/books/${book.id}`"
-            >
-              Pregled
-            </router-link>
-            <button type="button" @click="editBook(book)">Uredi</button>
-            <button type="button" @click="deleteBook(book)">Obrisi</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <p v-if="isLoading" class="message-loading">Učitavanje knjiga...</p>
 
-    <p v-else>Trenutno nema knjiga.</p>
+      <div v-else-if="books.length" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Naslov</th>
+              <th>Autor</th>
+              <th>Godina izdanja</th>
+              <th>Žanr</th>
+              <th>Dostupno kopija</th>
+              <th>Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="book in books" :key="book.id">
+              <td>
+                <strong>{{ book.naslov }}</strong>
+              </td>
+              <td>{{ book.autor }}</td>
+              <td>{{ book.godinaIzdanja }}</td>
+              <td>{{ getGenreName(book.zanrId) }}</td>
+              <td>
+                <span
+                  class="badge"
+                  :class="
+                    book.dostupnoKopija > 0 ? 'badge-success' : 'badge-danger'
+                  "
+                >
+                  {{ book.dostupnoKopija }}
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <router-link
+                    v-if="isLibrarianRoute"
+                    class="action-link"
+                    :to="`/knjiznicar/books/${book.id}`"
+                  >
+                    Pregled
+                  </router-link>
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    @click="editBook(book)"
+                  >
+                    Uredi
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    @click="deleteBook(book)"
+                  >
+                    Obriši
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <h3>{{ isEditing ? "Uredi knjigu" : "Dodaj knjigu" }}</h3>
-    <form @submit.prevent="saveBook">
-      <label>
-        Naslov
-        <input v-model.trim="bookForm.naslov" />
-      </label>
+      <p v-else class="message-empty">Trenutno nema knjiga.</p>
+    </section>
 
-      <label>
-        Autor
-        <input v-model.trim="bookForm.autor" />
-      </label>
+    <section class="form-panel">
+      <div class="panel-header">
+        <div>
+          <h3>{{ isEditing ? "Uredi knjigu" : "Dodaj knjigu" }}</h3>
+          <p>Unesite osnovne bibliografske podatke i broj dostupnih kopija.</p>
+        </div>
+      </div>
 
-      <label>
-        Godina izdanja
-        <input v-model.number="bookForm.godinaIzdanja" type="number" min="1" />
-      </label>
+      <form @submit.prevent="saveBook">
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Naslov</span>
+            <input v-model.trim="bookForm.naslov" />
+          </label>
 
-      <label>
-        Broj dostupnih kopija
-        <input v-model.number="bookForm.dostupnoKopija" type="number" min="0" />
-      </label>
+          <label class="form-field">
+            <span>Autor</span>
+            <input v-model.trim="bookForm.autor" />
+          </label>
 
-      <label>
-        Zanr
-        <select v-model="bookForm.zanrId">
-          <option disabled value="">Odaberi zanr</option>
-          <option v-for="genre in genres" :key="genre.id" :value="genre.id">
-            {{ genre.naziv }}
-          </option>
-        </select>
-      </label>
+          <label class="form-field">
+            <span>Godina izdanja</span>
+            <input
+              v-model.number="bookForm.godinaIzdanja"
+              type="number"
+              min="1"
+            />
+          </label>
 
-      <button type="submit" :disabled="isSaving">
-        {{ isEditing ? "Spremi izmjenu" : "Dodaj" }}
-      </button>
-      <button v-if="isEditing" type="button" @click="cancelEdit">
-        Odustani
-      </button>
-    </form>
+          <label class="form-field">
+            <span>Broj dostupnih kopija</span>
+            <input
+              v-model.number="bookForm.dostupnoKopija"
+              type="number"
+              min="0"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Žanr</span>
+            <select v-model="bookForm.zanrId">
+              <option disabled value="">Odaberi žanr</option>
+              <option v-for="genre in genres" :key="genre.id" :value="genre.id">
+                {{ genre.naziv }}
+              </option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" :disabled="isSaving">
+            {{ isEditing ? "Spremi izmjenu" : "Dodaj" }}
+          </button>
+          <button
+            v-if="isEditing"
+            type="button"
+            class="btn-secondary"
+            @click="cancelEdit"
+          >
+            Odustani
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>
 
@@ -137,7 +210,7 @@ export default {
         const { data } = await this.$http.get("/knjige");
         this.books = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti knjige.";
+        this.errorMessage = "Nije moguće dohvatiti knjige.";
       } finally {
         this.isLoading = false;
       }
@@ -159,7 +232,7 @@ export default {
         });
         this.books = data;
       } catch {
-        this.errorMessage = "Nije moguce pretraziti knjige.";
+        this.errorMessage = "Nije moguće pretražiti knjige.";
       } finally {
         this.isLoading = false;
       }
@@ -173,7 +246,7 @@ export default {
         const { data } = await this.$http.get("/zanrovi");
         this.genres = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti zanrove za odabir.";
+        this.errorMessage = "Nije moguće dohvatiti žanrove za odabir.";
       }
     },
     async saveBook() {
@@ -199,18 +272,18 @@ export default {
       try {
         if (this.isEditing) {
           await this.$http.put(`/knjige/${this.editingBookId}`, payload);
-          this.successMessage = "Knjiga je uspjesno izmijenjena.";
+          this.successMessage = "Knjiga je uspješno izmijenjena.";
         } else {
           await this.$http.post("/knjige", payload);
-          this.successMessage = "Knjiga je uspjesno dodana.";
+          this.successMessage = "Knjiga je uspješno dodana.";
         }
 
         this.resetForm();
         await this.fetchBooks();
       } catch {
         this.errorMessage = this.isEditing
-          ? "Nije moguce izmijeniti knjigu."
-          : "Nije moguce dodati knjigu.";
+          ? "Nije moguće izmijeniti knjigu."
+          : "Nije moguće dodati knjigu.";
       } finally {
         this.isSaving = false;
       }
@@ -234,20 +307,20 @@ export default {
       this.errorMessage = "";
       this.successMessage = "";
 
-      if (!window.confirm(`Zelite li obrisati knjigu "${book.naslov}"?`)) {
+      if (!window.confirm(`Želite li obrisati knjigu "${book.naslov}"?`)) {
         return;
       }
 
       try {
         await this.$http.delete(`/knjige/${book.id}`);
-        this.successMessage = "Knjiga je uspjesno obrisana.";
+        this.successMessage = "Knjiga je uspješno obrisana.";
         if (this.editingBookId === book.id) {
           this.resetForm();
         }
         await this.fetchBooks();
       } catch {
         this.errorMessage =
-          "Nije moguce obrisati knjigu. Provjerite je li povezana s rezervacijama ili posudbama.";
+          "Nije moguće obrisati knjigu. Provjerite je li povezana s rezervacijama ili posudbama.";
       }
     },
     isFormValid() {
@@ -274,12 +347,12 @@ export default {
 
       if (!this.isNonNegativeInteger(this.bookForm.dostupnoKopija)) {
         this.errorMessage =
-          "Broj dostupnih kopija mora biti cijeli broj 0 ili veci.";
+          "Broj dostupnih kopija mora biti cijeli broj 0 ili veći.";
         return false;
       }
 
       if (!this.bookForm.zanrId) {
-        this.errorMessage = "Zanr je obavezan.";
+        this.errorMessage = "Žanr je obavezan.";
         return false;
       }
 
@@ -295,7 +368,7 @@ export default {
     },
     getGenreName(genre) {
       if (!genre) {
-        return "Bez zanra";
+        return "Bez žanra";
       }
 
       if (genre.naziv) {
@@ -303,7 +376,7 @@ export default {
       }
 
       const matchingGenre = this.genres.find((item) => item.id === genre.id);
-      return matchingGenre ? matchingGenre.naziv : "Nepoznat zanr";
+      return matchingGenre ? matchingGenre.naziv : "Nepoznat žanr";
     },
     resetForm() {
       this.editingBookId = null;

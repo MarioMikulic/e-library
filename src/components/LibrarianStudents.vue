@@ -1,39 +1,67 @@
 <template>
-  <div>
-    <h3>Studenti</h3>
+  <div class="content-stack">
+    <header class="page-header">
+      <h3>Studenti</h3>
+      <p>Pretražite studente i otvorite njihovu karticu posudbi.</p>
+    </header>
 
-    <p v-if="errorMessage">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="message message-error">{{ errorMessage }}</p>
 
-    <form @submit.prevent="fetchStudents">
-      <input v-model.trim="searchTerm" placeholder="Pretrazi studente" />
-      <button type="submit">Pretrazi</button>
-      <button v-if="searchTerm" type="button" @click="clearSearch">
-        Ocisti
-      </button>
-    </form>
+    <section class="data-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Popis studenata</h3>
+          <p>Pretraga radi po korisničkom imenu.</p>
+        </div>
+      </div>
 
-    <p v-if="isLoading">Ucitavanje studenata...</p>
+      <form class="toolbar" @submit.prevent="fetchStudents">
+        <input
+          v-model.trim="searchTerm"
+          placeholder="Pretraži studente"
+          aria-label="Pretraži studente"
+        />
+        <button type="submit">Pretraži</button>
+        <button
+          v-if="searchTerm"
+          type="button"
+          class="btn-secondary"
+          @click="clearSearch"
+        >
+          Očisti
+        </button>
+      </form>
 
-    <table v-else-if="students.length">
-      <thead>
-        <tr>
-          <th>Korisnicko ime</th>
-          <th>Akcije</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="student in students" :key="student.id">
-          <td>{{ student.korisnickoIme }}</td>
-          <td>
-            <router-link :to="`/knjiznicar/students/${student.id}`">
-              Pregled
-            </router-link>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <p v-if="isLoading" class="message-loading">Učitavanje studenata...</p>
 
-    <p v-else>Trenutno nema studenata.</p>
+      <div v-else-if="students.length" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Korisničko ime</th>
+              <th>Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="student in students" :key="student.id">
+              <td>
+                <strong>{{ student.korisnickoIme }}</strong>
+              </td>
+              <td>
+                <router-link
+                  class="action-link"
+                  :to="`/knjiznicar/students/${student.id}`"
+                >
+                  Pregled
+                </router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p v-else class="message-empty">Trenutno nema studenata.</p>
+    </section>
   </div>
 </template>
 
@@ -63,7 +91,7 @@ export default {
         });
         this.students = data;
       } catch {
-        this.errorMessage = "Nije moguce dohvatiti studente.";
+        this.errorMessage = "Nije moguće dohvatiti studente.";
       } finally {
         this.isLoading = false;
       }
