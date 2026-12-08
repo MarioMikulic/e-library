@@ -71,7 +71,13 @@ public class PosudbaService {
 
     @Transactional
     public PovijestPosudbe vratiKnjigu(UUID posudbaId) throws Exception {
-        Posudba posudba = findById(posudbaId)
+        UUID knjigaId = repo.findKnjigaIdByPosudbaId(posudbaId)
+                .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
+        Knjiga knjiga = knjigaRepo.findByIdForUpdate(knjigaId)
+                .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
+
+        // Ponovno pročitaj posudbu uz lock kako bi se vidio i povrat potvrđen tijekom čekanja.
+        Posudba posudba = repo.findByIdAndKnjigaIdForUpdate(posudbaId, knjigaId)
                 .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
 
         if (posudba.getDatumVracanja() != null) {
@@ -88,7 +94,6 @@ public class PosudbaService {
         povijest.setDatumVracanja(danas);
         PovijestPosudbe spremljenaPovijest = povijestRepo.saveAndFlush(povijest);
 
-        Knjiga knjiga = posudba.getKnjigaId();
         knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
         knjigaRepo.save(knjiga);
 

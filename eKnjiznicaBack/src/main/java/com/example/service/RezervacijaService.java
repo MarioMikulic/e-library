@@ -8,6 +8,7 @@ import com.example.repository.KnjigaRepository;
 import com.example.repository.KorisnikRepository;
 import com.example.repository.PosudbaRepository;
 import com.example.repository.RezervacijaRepository;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,8 +77,8 @@ public class RezervacijaService {
 
     @Transactional
     public boolean rezervirajKnjigu(UUID korisnikId, UUID knjigaId) throws Exception {
+        Optional<Knjiga> knjigaOpt = knjigaRepo.findByIdForUpdate(knjigaId);
         Optional<Korisnik> korisnikOpt = korisnikRepo.findById(korisnikId);
-        Optional<Knjiga> knjigaOpt = knjigaRepo.findById(knjigaId);
 
         if (!korisnikOpt.isPresent() || !knjigaOpt.isPresent()) {
             throw new Exception("Korisnik ili knjiga nisu pronadjeni!");
@@ -105,21 +106,31 @@ public class RezervacijaService {
 
     @Transactional
     public boolean otkaziRezervaciju(UUID korisnikId, UUID knjigaId) throws Exception {
-        Rezervacija rezervacija = repo.findByKnjigaIdIdAndKorisnikIdIdAndDatumPreuzimanjaIsNull(knjigaId, korisnikId)
+        UUID rezervacijaId = repo.findAktivnaRezervacijaId(knjigaId, korisnikId)
+                .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
+        Rezervacija rezervacija = repo.findByIdForUpdate(rezervacijaId)
                 .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
 
-        repo.delete(rezervacija);
+        if (rezervacija.getDatumPreuzimanja() != null) {
+            throw new Exception("Aktivna rezervacija nije pronadjena!");
+        }
 
-        Knjiga knjiga = rezervacija.getKnjigaId();
+        Knjiga knjiga = knjigaRepo.findByIdForUpdate(knjigaId)
+                .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
+        if (!knjigaId.equals(rezervacija.getKnjigaId().getId())
+                || !korisnikId.equals(rezervacija.getKorisnikId().getId())) {
+            throw new Exception("Aktivna rezervacija nije pronadjena!");
+        }
         knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
         knjigaRepo.save(knjiga);
+        repo.delete(rezervacija);
 
         return true;
     }
 
     @Transactional
     public Posudba potvrdiPreuzimanje(UUID rezervacijaId) throws Exception {
-        Rezervacija rezervacija = findById(rezervacijaId)
+        Rezervacija rezervacija = repo.findByIdForUpdate(rezervacijaId)
                 .orElseThrow(() -> new Exception("Rezervacija nije pronadjena!"));
 
         if (rezervacija.getDatumPreuzimanja() != null) {
@@ -131,8 +142,9 @@ public class RezervacijaService {
         repo.save(rezervacija);
 
         Posudba posudba = new Posudba();
-        posudba.setKorisnikId(rezervacija.getKorisnikId());
-        posudba.setKnjigaId(rezervacija.getKnjigaId());
+        // Resolve the lazy references before returning the loan to the controller.
+        posudba.setKorisnikId(Hibernate.unproxy(rezervacija.getKorisnikId(), Korisnik.class));
+        posudba.setKnjigaId(Hibernate.unproxy(rezervacija.getKnjigaId(), Knjiga.class));
         posudba.setDatumPosudbe(danas);
         posudba.setDatumVracanja(null);
 

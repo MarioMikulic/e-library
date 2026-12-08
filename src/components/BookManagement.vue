@@ -104,7 +104,10 @@
       <div class="panel-header">
         <div>
           <h3>{{ isEditing ? "Uredi knjigu" : "Dodaj knjigu" }}</h3>
-          <p>Unesite osnovne bibliografske podatke i broj dostupnih kopija.</p>
+          <p v-if="isEditing">Uredite osnovne bibliografske podatke.</p>
+          <p v-else>
+            Unesite osnovne bibliografske podatke i broj dostupnih kopija.
+          </p>
         </div>
       </div>
 
@@ -135,7 +138,12 @@
               v-model.number="bookForm.dostupnoKopija"
               type="number"
               min="0"
+              :readonly="isEditing"
             />
+            <small v-if="isEditing">
+              Broj dostupnih primjeraka automatski se mijenja kroz rezervacije i
+              povrate.
+            </small>
           </label>
 
           <label class="form-field">
@@ -261,7 +269,6 @@ export default {
         naslov: this.bookForm.naslov,
         autor: this.bookForm.autor,
         godinaIzdanja: Number(this.bookForm.godinaIzdanja),
-        dostupnoKopija: Number(this.bookForm.dostupnoKopija),
         zanrId: {
           id: this.bookForm.zanrId,
         },
@@ -274,7 +281,10 @@ export default {
           await this.$http.put(`/knjige/${this.editingBookId}`, payload);
           this.successMessage = "Knjiga je uspješno izmijenjena.";
         } else {
-          await this.$http.post("/knjige", payload);
+          await this.$http.post("/knjige", {
+            ...payload,
+            dostupnoKopija: Number(this.bookForm.dostupnoKopija),
+          });
           this.successMessage = "Knjiga je uspješno dodana.";
         }
 
@@ -345,7 +355,10 @@ export default {
         return false;
       }
 
-      if (!this.isNonNegativeInteger(this.bookForm.dostupnoKopija)) {
+      if (
+        !this.isEditing &&
+        !this.isNonNegativeInteger(this.bookForm.dostupnoKopija)
+      ) {
         this.errorMessage =
           "Broj dostupnih kopija mora biti cijeli broj 0 ili veći.";
         return false;

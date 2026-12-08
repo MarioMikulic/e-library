@@ -5,6 +5,7 @@ import com.example.repository.KnjigaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -25,14 +26,14 @@ public class KnjigaService {
         return repo.saveAndFlush(entity);
     }
 
+    @Transactional
     public Knjiga update(UUID id, Knjiga entity) throws Exception {
 
-        Knjiga dbEntity = findById(id).get();
+        Knjiga dbEntity = repo.findByIdForUpdate(id).orElseThrow();
         dbEntity.setAutor(entity.getAutor());
         dbEntity.setGodinaIzdanja(entity.getGodinaIzdanja());
         dbEntity.setNaslov(entity.getNaslov());
         dbEntity.setZanrId(entity.getZanrId());
-        dbEntity.setDostupnoKopija(entity.getDostupnoKopija());
         repo.save(dbEntity);
         return dbEntity;
     }
