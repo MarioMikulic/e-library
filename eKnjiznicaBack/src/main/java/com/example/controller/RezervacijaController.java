@@ -139,13 +139,8 @@ public class RezervacijaController {
 
     @PostMapping("{rezervacijaId}/preuzmi")
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
-    public ResponseEntity potvrdiPreuzimanje(@PathVariable UUID rezervacijaId) {
-        try {
-            Posudba posudba = service.potvrdiPreuzimanje(rezervacijaId);
-            return new ResponseEntity(posudba, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<Posudba> potvrdiPreuzimanje(@PathVariable UUID rezervacijaId) throws Exception {
+        return ResponseEntity.ok(service.potvrdiPreuzimanje(rezervacijaId));
     }
 
     private boolean canAccessUserData(UserPrincipal user, UUID korisnikId) {

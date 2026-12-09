@@ -1,5 +1,7 @@
 package com.example.service;
 
+import com.example.exception.ResursNijePronadenException;
+import com.example.exception.SukobStanjaException;
 import com.example.model.Knjiga;
 import com.example.model.Korisnik;
 import com.example.model.Posudba;
@@ -81,18 +83,18 @@ public class RezervacijaService {
         Optional<Korisnik> korisnikOpt = korisnikRepo.findById(korisnikId);
 
         if (!korisnikOpt.isPresent() || !knjigaOpt.isPresent()) {
-            throw new Exception("Korisnik ili knjiga nisu pronadjeni!");
+            throw new ResursNijePronadenException("Korisnik ili knjiga nisu pronađeni.");
         }
 
         if (repo.findByKnjigaIdIdAndKorisnikIdIdAndDatumPreuzimanjaIsNull(knjigaId, korisnikId).isPresent()) {
-            throw new Exception("Korisnik vec ima aktivnu rezervaciju za ovu knjigu!");
+            throw new SukobStanjaException("Korisnik već ima aktivnu rezervaciju za ovu knjigu.");
         }
 
         Korisnik korisnik = korisnikOpt.get();
         Knjiga knjiga = knjigaOpt.get();
 
         if (knjiga.getDostupnoKopija().compareTo(BigInteger.ZERO) <= 0) {
-            throw new Exception("Knjiga nije dostupna za rezervaciju!");
+            throw new SukobStanjaException("Knjiga nije dostupna za rezervaciju.");
         }
 
         Rezervacija rezervacija = new Rezervacija(korisnik, knjiga, new Date());
@@ -107,19 +109,19 @@ public class RezervacijaService {
     @Transactional
     public boolean otkaziRezervaciju(UUID korisnikId, UUID knjigaId) throws Exception {
         UUID rezervacijaId = repo.findAktivnaRezervacijaId(knjigaId, korisnikId)
-                .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
+                .orElseThrow(() -> new SukobStanjaException("Otkazivanje nije moguće jer nema aktivne rezervacije."));
         Rezervacija rezervacija = repo.findByIdForUpdate(rezervacijaId)
-                .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
+                .orElseThrow(() -> new SukobStanjaException("Rezervacija više nije aktivna."));
 
         if (rezervacija.getDatumPreuzimanja() != null) {
-            throw new Exception("Aktivna rezervacija nije pronadjena!");
+            throw new SukobStanjaException("Rezervacija je već preuzeta i ne može se otkazati.");
         }
 
         Knjiga knjiga = knjigaRepo.findByIdForUpdate(knjigaId)
                 .orElseThrow(() -> new Exception("Aktivna rezervacija nije pronadjena!"));
         if (!knjigaId.equals(rezervacija.getKnjigaId().getId())
                 || !korisnikId.equals(rezervacija.getKorisnikId().getId())) {
-            throw new Exception("Aktivna rezervacija nije pronadjena!");
+            throw new SukobStanjaException("Otkazivanje nije moguće jer nema aktivne rezervacije.");
         }
         knjiga.setDostupnoKopija(knjiga.getDostupnoKopija().add(BigInteger.ONE));
         knjigaRepo.save(knjiga);
@@ -131,10 +133,10 @@ public class RezervacijaService {
     @Transactional
     public Posudba potvrdiPreuzimanje(UUID rezervacijaId) throws Exception {
         Rezervacija rezervacija = repo.findByIdForUpdate(rezervacijaId)
-                .orElseThrow(() -> new Exception("Rezervacija nije pronadjena!"));
+                .orElseThrow(() -> new ResursNijePronadenException("Rezervacija nije pronađena."));
 
         if (rezervacija.getDatumPreuzimanja() != null) {
-            throw new Exception("Rezervacija je vec preuzeta!");
+            throw new SukobStanjaException("Rezervacija je već preuzeta.");
         }
 
         Date danas = new Date();

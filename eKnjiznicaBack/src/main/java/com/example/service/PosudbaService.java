@@ -1,5 +1,7 @@
 package com.example.service;
 
+import com.example.exception.ResursNijePronadenException;
+import com.example.exception.SukobStanjaException;
 import com.example.model.Knjiga;
 import com.example.model.Posudba;
 import com.example.model.PovijestPosudbe;
@@ -72,16 +74,16 @@ public class PosudbaService {
     @Transactional
     public PovijestPosudbe vratiKnjigu(UUID posudbaId) throws Exception {
         UUID knjigaId = repo.findKnjigaIdByPosudbaId(posudbaId)
-                .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
+                .orElseThrow(() -> new ResursNijePronadenException("Aktivna posudba nije pronađena."));
         Knjiga knjiga = knjigaRepo.findByIdForUpdate(knjigaId)
                 .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
 
         // Ponovno pročitaj posudbu uz lock kako bi se vidio i povrat potvrđen tijekom čekanja.
         Posudba posudba = repo.findByIdAndKnjigaIdForUpdate(posudbaId, knjigaId)
-                .orElseThrow(() -> new Exception("Aktivna posudba nije pronadjena!"));
+                .orElseThrow(() -> new SukobStanjaException("Posudba više nije aktivna."));
 
         if (posudba.getDatumVracanja() != null) {
-            throw new Exception("Knjiga je vec vracena!");
+            throw new SukobStanjaException("Knjiga je već vraćena.");
         }
 
         Date danas = new Date();

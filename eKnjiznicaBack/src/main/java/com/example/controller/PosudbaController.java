@@ -99,13 +99,8 @@ public class PosudbaController {
 
     @PostMapping("{posudbaId}/vrati")
     @PreAuthorize("hasRole('ADMIN') or hasRole('KNJIZNICAR')")
-    public ResponseEntity vratiKnjigu(@PathVariable UUID posudbaId) {
-        try {
-            PovijestPosudbe povijest = service.vratiKnjigu(posudbaId);
-            return new ResponseEntity(povijest, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<PovijestPosudbe> vratiKnjigu(@PathVariable UUID posudbaId) throws Exception {
+        return ResponseEntity.ok(service.vratiKnjigu(posudbaId));
     }
 
     private boolean canAccessUserData(UserPrincipal user, UUID korisnikId) {

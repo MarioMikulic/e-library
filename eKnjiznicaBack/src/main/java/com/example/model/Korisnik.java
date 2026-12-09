@@ -1,6 +1,7 @@
 package com.example.model;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sun.istack.NotNull;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Type;
@@ -25,6 +26,7 @@ public class Korisnik {
 
     @NotNull
     @Column(name = "Lozinka")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String lozinka;
 
     @NotNull
